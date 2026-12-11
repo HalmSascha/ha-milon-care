@@ -120,6 +120,8 @@ async def test_setup_without_training_data(
     assert hass.states.get("sensor.milon_last_training").state == "unknown"
     assert hass.states.get("sensor.milon_trainings_total").state == "0"
     assert hass.states.get("sensor.milon_body_age").state == "38.5"
+    # Translated unit (HA does not translate "y" itself).
+    assert hass.states.get("sensor.milon_body_age").attributes["unit_of_measurement"] == "years"
     assert hass.states.get("sensor.milon_cardio_age").state == "unknown"
 
     # The API was called with bearer token and API version header.

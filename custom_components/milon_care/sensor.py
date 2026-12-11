@@ -122,7 +122,6 @@ SENSORS: tuple[MilonSensorDescription, ...] = (
     MilonSensorDescription(
         key="bio_age",
         translation_key="bio_age",
-        native_unit_of_measurement=UnitOfTime.YEARS,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=1,
         value_fn=lambda d: d.body_age.get("bio_age"),
@@ -131,7 +130,6 @@ SENSORS: tuple[MilonSensorDescription, ...] = (
     MilonSensorDescription(
         key="muscle_age",
         translation_key="muscle_age",
-        native_unit_of_measurement=UnitOfTime.YEARS,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=1,
         value_fn=lambda d: d.body_age.get("muscle_age"),
@@ -142,7 +140,6 @@ SENSORS: tuple[MilonSensorDescription, ...] = (
     MilonSensorDescription(
         key="cardio_age",
         translation_key="cardio_age",
-        native_unit_of_measurement=UnitOfTime.YEARS,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=1,
         value_fn=lambda d: d.body_age.get("cardio_age"),
@@ -150,7 +147,6 @@ SENSORS: tuple[MilonSensorDescription, ...] = (
     MilonSensorDescription(
         key="mobility_age",
         translation_key="mobility_age",
-        native_unit_of_measurement=UnitOfTime.YEARS,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=1,
         value_fn=lambda d: d.body_age.get("mobility_age"),
