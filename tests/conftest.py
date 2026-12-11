@@ -34,8 +34,9 @@ def strength_row(t: int, d_id: int, aw: int, moves: int, **extra: Any) -> dict[s
         "d_exercise": "1",
         "d_mode": "circle",
         "t_d": 60,
-        "t_aw": aw,
-        "t_mw": aw + 5,
+        # The API delivers weights in grams.
+        "t_aw": aw * 1000,
+        "t_mw": (aw + 5) * 1000,
         "t_moves": moves,
         "t_stars": 4,
         **extra,

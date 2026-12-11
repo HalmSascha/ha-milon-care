@@ -76,11 +76,11 @@ A "session" is all records of one calendar day.
 
 ### Known limitations
 
-- The units are taken as the API delivers them (weights in kg, durations in
-  seconds, distances in metres). They were derived from the column names and
-  have not yet been checked against many real workouts. If something looks
-  off, please open an issue and attach the diagnostics download (personal
-  data is redacted).
+- The API delivers weights in grams; the integration converts them to kg.
+  Weights, repetitions and set durations (seconds) were checked against the
+  app on a Q-series circuit. Cardio values (distance, power) have not been
+  verified yet. If something looks off, please open an issue and attach the
+  diagnostics download (personal data is redacted).
 - Strength tests, the studio scale (SECA) and free training are not exposed
   yet.
 

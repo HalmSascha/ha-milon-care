@@ -78,11 +78,11 @@ Eine „Einheit“ umfasst alle Datensätze eines Kalendertags.
 
 ### Bekannte Einschränkungen
 
-- Die Einheiten werden so übernommen, wie die Schnittstelle sie liefert
-  (Gewicht in kg, Dauer in Sekunden, Distanz in Metern). Abgeleitet sind sie
-  aus den Spaltennamen, an vielen echten Trainings geprüft sind sie noch nicht.
-  Wirkt ein Wert seltsam, bitte ein Issue anlegen und den Diagnose-Download
-  anhängen (persönliche Daten sind darin geschwärzt).
+- Die Schnittstelle liefert Gewichte in Gramm, die Integration rechnet sie in
+  kg um. Gewicht, Wiederholungen und Satzdauer (Sekunden) sind an einem
+  Q-Zirkel gegen die App geprüft. Cardio-Werte (Distanz, Leistung) sind noch
+  nicht geprüft. Wirkt ein Wert seltsam, bitte ein Issue anlegen und den
+  Diagnose-Download anhängen (persönliche Daten sind darin geschwärzt).
 - Krafttests, die Studio-Waage (SECA) und das freie Training liest die
   Integration noch nicht aus.
 

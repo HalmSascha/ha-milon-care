@@ -103,3 +103,13 @@ def test_paired_studios_shapes():
     assert paired_studios([{"studioname": "Gym A"}]) == [{"studioname": "Gym A"}]
     assert paired_studios({"data": [{"name": "Gym B"}]}) == [{"name": "Gym B"}]
     assert studio_name({"studio": {"name": "Gym C"}}) == "Gym C"
+
+
+def test_weights_are_converted_from_grams():
+    # Real record shape (2026-12-11): t_aw 40500 means 40.5 kg on the machine.
+    rows = [strength_row(DAY1, 532, 0, 12, t_aw=40500, t_mw=41000)]
+    summary = summarize(stats_response(rows), _catalogue(), TZ)
+    rec = summary.last.sets[0]
+    assert rec.weight == 40.5
+    assert rec.max_weight == 41
+    assert summary.last.volume == 486

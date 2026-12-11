@@ -42,6 +42,10 @@ async def async_get_config_entry_diagnostics(
         "studio_keys": sorted({k for s in data.studios for k in s}),
         "record_count": data.record_count,
         "session_count": len(training.sessions),
+        "session_days": [
+            {"day": s.day.isoformat(), "records": len(s.sets), "devices": s.devices}
+            for s in training.sessions[-30:]
+        ],
         # Structure of the latest session only, values kept for unit checks.
         "last_session": [s.as_dict() for s in training.last.sets]
         if training.last

@@ -24,8 +24,8 @@ class DeviceSet:
     exercise: str | None
     family: str | None
     category: str | None  # "s" strength, "c" cardio
-    weight: float | None  # average weight (t_aw)
-    max_weight: float | None  # t_mw
+    weight: float | None  # average weight in kg (t_aw, grams in the API)
+    max_weight: float | None  # kg (t_mw, grams in the API)
     reps: int | None  # t_moves
     duration: int | None  # t_d
     power: float | None  # t_apw
@@ -136,6 +136,14 @@ def _num(value: Any) -> float | None:
     return int(number) if number.is_integer() else number
 
 
+def _kg(value: Any) -> float | None:
+    """Convert a weight from grams (as delivered by the API) to kg."""
+    grams = _num(value)
+    if grams is None:
+        return None
+    return _num(round(grams / 1000, 2))
+
+
 def _ts(value: Any, tz: tzinfo) -> datetime | None:
     number = _num(value)
     if number is None or number <= 0:
@@ -215,8 +223,8 @@ def summarize(
             exercise=_exercise_name(entry, row.get("d_exercise"), language),
             family=row.get("d_family") or (entry or {}).get("family"),
             category=row.get("d_category"),
-            weight=_num(row.get("t_aw")),
-            max_weight=_num(row.get("t_mw")),
+            weight=_kg(row.get("t_aw")),
+            max_weight=_kg(row.get("t_mw")),
             reps=_num(row.get("t_moves")),
             duration=_num(row.get("t_d")),
             power=_num(row.get("t_apw")),
