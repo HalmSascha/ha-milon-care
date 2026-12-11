@@ -76,20 +76,16 @@
         "name": "Trainings gesamt"
       },
       "bio_age": {
-        "name": "Körperalter",
-        "unit_of_measurement": "Jahre"
+        "name": "Körperalter"
       },
       "muscle_age": {
-        "name": "Muskelalter",
-        "unit_of_measurement": "Jahre"
+        "name": "Muskelalter"
       },
       "cardio_age": {
-        "name": "Cardio-Alter",
-        "unit_of_measurement": "Jahre"
+        "name": "Cardio-Alter"
       },
       "mobility_age": {
-        "name": "Beweglichkeitsalter",
-        "unit_of_measurement": "Jahre"
+        "name": "Beweglichkeitsalter"
       },
       "device_weight": {
         "name": "Gewicht {device}"

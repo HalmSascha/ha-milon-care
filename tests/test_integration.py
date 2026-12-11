@@ -120,7 +120,7 @@ async def test_setup_without_training_data(
     assert hass.states.get("sensor.milon_last_training").state == "unknown"
     assert hass.states.get("sensor.milon_trainings_total").state == "0"
     assert hass.states.get("sensor.milon_body_age").state == "38.5"
-    # Translated unit (HA does not translate "y" itself).
+    # Unit follows the instance language (English in the test instance).
     assert hass.states.get("sensor.milon_body_age").attributes["unit_of_measurement"] == "years"
     assert hass.states.get("sensor.milon_cardio_age").state == "unknown"
 
@@ -184,3 +184,12 @@ async def test_auth_failure_starts_reauth(
     await hass.async_block_till_done()
     flows = hass.config_entries.flow.async_progress()
     assert any(f["context"]["source"] == "reauth" for f in flows)
+
+
+async def test_age_unit_in_german(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    hass.config.language = "de"
+    await _setup(hass, aioclient_mock)
+    ages = [s for s in hass.states.async_all("sensor") if s.attributes.get("unit_of_measurement") == "Jahre"]
+    assert len(ages) == 4

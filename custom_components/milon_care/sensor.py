@@ -28,6 +28,13 @@ MAX_SETS_ATTRIBUTE = 40
 class MilonSensorDescription(SensorEntityDescription):
     value_fn: Callable[[MilonData], Any]
     attrs_fn: Callable[[MilonData], dict[str, Any]] | None = None
+    # Unit in "years", written in the language of the Home Assistant instance.
+    # HA would show UnitOfTime.YEARS as "y", and translated units are always
+    # taken from English, so they cannot give German users "Jahre".
+    age_unit: bool = False
+
+
+AGE_UNITS = {"de": "Jahre", "en": "years"}
 
 
 def _last(data: MilonData):
@@ -122,6 +129,7 @@ SENSORS: tuple[MilonSensorDescription, ...] = (
     MilonSensorDescription(
         key="bio_age",
         translation_key="bio_age",
+        age_unit=True,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=1,
         value_fn=lambda d: d.body_age.get("bio_age"),
@@ -130,6 +138,7 @@ SENSORS: tuple[MilonSensorDescription, ...] = (
     MilonSensorDescription(
         key="muscle_age",
         translation_key="muscle_age",
+        age_unit=True,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=1,
         value_fn=lambda d: d.body_age.get("muscle_age"),
@@ -140,6 +149,7 @@ SENSORS: tuple[MilonSensorDescription, ...] = (
     MilonSensorDescription(
         key="cardio_age",
         translation_key="cardio_age",
+        age_unit=True,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=1,
         value_fn=lambda d: d.body_age.get("cardio_age"),
@@ -147,6 +157,7 @@ SENSORS: tuple[MilonSensorDescription, ...] = (
     MilonSensorDescription(
         key="mobility_age",
         translation_key="mobility_age",
+        age_unit=True,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=1,
         value_fn=lambda d: d.body_age.get("mobility_age"),
@@ -197,6 +208,13 @@ class MilonSensor(MilonEntity, SensorEntity):
     ) -> None:
         super().__init__(coordinator, description.key)
         self.entity_description = description
+
+    @property
+    def native_unit_of_measurement(self) -> str | None:
+        if self.entity_description.age_unit:
+            lang = (self.hass.config.language or "en").split("-")[0].lower()
+            return AGE_UNITS.get(lang, AGE_UNITS["en"])
+        return super().native_unit_of_measurement
 
     @property
     def native_value(self) -> Any:
