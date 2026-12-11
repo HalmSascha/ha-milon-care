@@ -193,3 +193,21 @@ async def test_age_unit_in_german(
     await _setup(hass, aioclient_mock)
     ages = [s for s in hass.states.async_all("sensor") if s.attributes.get("unit_of_measurement") == "Jahre"]
     assert len(ages) == 4
+
+
+async def test_diagnostics_raw_rows_redacted(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    from custom_components.milon_care.diagnostics import async_get_config_entry_diagnostics
+
+    now = dt_util.now()
+    t1 = int((now - timedelta(days=1)).timestamp())
+    rows = [strength_row(t1, 537, 80, 20, suid=777, sid=910, d_serial="ABC123")]
+    entry = await _setup(hass, aioclient_mock, stats_rows=rows)
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    raw = diag["last_day_raw"]
+    assert len(raw) == 1
+    assert raw[0]["t_aw"] == 80000
+    assert raw[0]["auid"] == "**REDACTED**"
+    assert raw[0]["d_serial"] == "**REDACTED**"
+    assert "refresh_token" not in str(diag["entry"]) or diag["entry"]["refresh_token"] == "**REDACTED**"

@@ -25,6 +25,7 @@ from .parser import (
     TrainingSummary,
     body_age,
     build_device_catalogue,
+    last_day_rows,
     paired_studios,
     summarize,
 )
@@ -40,6 +41,7 @@ class MilonData:
     body_age: dict[str, Any]
     record_count: int
     raw_strength: Any = None
+    raw_last_day: list[dict[str, Any]] = field(default_factory=list)
     errors: dict[str, str] = field(default_factory=dict)
 
 
@@ -116,5 +118,6 @@ class MilonCoordinator(DataUpdateCoordinator[MilonData]):
             body_age=body_age(ages),
             record_count=sum(len(s.sets) for s in training.sessions),
             raw_strength=strength,
+            raw_last_day=last_day_rows(stats, dt_util.get_default_time_zone()),
             errors=errors,
         )

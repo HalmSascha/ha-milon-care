@@ -10,6 +10,9 @@ from homeassistant.core import HomeAssistant
 from . import MilonConfigEntry
 from .const import CONF_AUID, CONF_REFRESH_TOKEN
 
+# Identifiers in raw training records (user, studio, machine, trainer).
+RAW_REDACT = {"auid", "suid", "sid", "sid_home", "d_serial", "d_trainer", "tp_actid"}
+
 TO_REDACT = {
     CONF_EMAIL,
     CONF_REFRESH_TOKEN,
@@ -50,7 +53,13 @@ async def async_get_config_entry_diagnostics(
         "last_session": [s.as_dict() for s in training.last.sets]
         if training.last
         else [],
+        # Raw records of the last training day, all columns, identifiers redacted.
+        # Needed to map API columns to what the app shows (units, totals).
+        "last_day_raw": [async_redact_data(r, RAW_REDACT) for r in data.raw_last_day],
         "body_age": data.body_age,
         "strength_shape": type(data.raw_strength).__name__,
+        "strength_raw": async_redact_data(data.raw_strength, RAW_REDACT)
+        if isinstance(data.raw_strength, (dict, list))
+        else None,
         "errors": data.errors,
     }

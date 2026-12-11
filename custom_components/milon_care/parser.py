@@ -196,6 +196,19 @@ def stats_rows(stats: Any) -> list[dict[str, Any]]:
     return [r for r in rows if isinstance(r, dict) and not r.get("is_deleted")]
 
 
+def last_day_rows(stats: Any, tz: tzinfo) -> list[dict[str, Any]]:
+    """Raw records of the most recent training day (for diagnostics)."""
+    rows = []
+    for row in stats_rows(stats):
+        when = _ts(row.get("t"), tz)
+        if when is not None:
+            rows.append((when.date(), row))
+    if not rows:
+        return []
+    last = max(day for day, _ in rows)
+    return [row for day, row in rows if day == last]
+
+
 def summarize(
     stats: Any,
     catalogue: dict[int, dict[str, Any]],
