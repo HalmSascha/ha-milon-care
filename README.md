@@ -51,7 +51,7 @@ only the token and renews it automatically. If the token ever expires (for
 example after 60 days without Home Assistant running), you will be asked for
 the password again. Removing the integration ends that login session at milon.
 
-Options: poll interval (default 30 minutes, minimum 10 minutes). Training data
+Options: poll interval (default 60 minutes, minimum 10 minutes). Training data
 only changes after a workout, there is no need to poll more often.
 
 ## Entities

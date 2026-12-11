@@ -19,7 +19,7 @@ CONF_AUID = "auid"
 CONF_SCAN_INTERVAL = "scan_interval"
 
 # Training data only changes after a workout, so poll gently.
-DEFAULT_SCAN_INTERVAL = 1800  # seconds
+DEFAULT_SCAN_INTERVAL = 3600  # seconds
 MIN_SCAN_INTERVAL = 600  # seconds
 
 # Device catalogue changes rarely.

@@ -53,7 +53,7 @@ Läuft er doch einmal ab (etwa nach 60 Tagen ohne laufendes Home Assistant),
 fragt die Integration das Passwort erneut ab. Wer die Integration entfernt,
 beendet damit auch die Anmeldung bei milon.
 
-Optionen: Abfrageintervall (Standard 30 Minuten, mindestens 10 Minuten). Neue
+Optionen: Abfrageintervall (Standard 60 Minuten, mindestens 10 Minuten). Neue
 Daten gibt es nur nach einem Training, häufiger abzufragen bringt nichts.
 
 ## Entitäten
