@@ -1,0 +1,12 @@
+{
+  "domain": "milon_care",
+  "name": "milon care (milonME NEXT)",
+  "codeowners": ["@HalmSascha"],
+  "config_flow": true,
+  "documentation": "https://github.com/HalmSascha/ha-milon-care",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/HalmSascha/ha-milon-care/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

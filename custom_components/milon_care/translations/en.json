@@ -1,0 +1,56 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "milon care (milonME NEXT)",
+        "description": "Sign in with the e-mail address and password of your milonME NEXT app. The password is used once to obtain a login token and is not stored.",
+        "data": {"email": "E-mail", "password": "Password"}
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "The milon login for {email} has expired. Enter your milonME NEXT password again.",
+        "data": {"password": "Password"}
+      }
+    },
+    "error": {
+      "invalid_auth": "E-mail or password is wrong.",
+      "cannot_connect": "Could not reach the milon servers.",
+      "unknown": "Unexpected error, see the log."
+    },
+    "abort": {
+      "already_configured": "This milon account is already set up.",
+      "reauth_successful": "Signed in again.",
+      "wrong_account": "This is a different milon account than the one configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "milon care options",
+        "data": {"scan_interval": "Poll interval in seconds (minimum 600)"}
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "studio_paired": {"name": "Studio paired"}
+    },
+    "sensor": {
+      "last_training": {"name": "Last training"},
+      "last_training_devices": {"name": "Last training devices"},
+      "last_training_volume": {"name": "Last training volume"},
+      "last_training_max_weight": {"name": "Last training heaviest weight"},
+      "last_training_reps": {"name": "Last training repetitions"},
+      "last_training_duration": {"name": "Last training duration"},
+      "last_training_distance": {"name": "Last training distance"},
+      "trainings_7d": {"name": "Trainings last 7 days"},
+      "trainings_30d": {"name": "Trainings last 30 days"},
+      "trainings_total": {"name": "Trainings total"},
+      "bio_age": {"name": "Body age"},
+      "muscle_age": {"name": "Muscle age"},
+      "cardio_age": {"name": "Cardio age"},
+      "mobility_age": {"name": "Mobility age"},
+      "device_weight": {"name": "Weight {device}"}
+    }
+  }
+}

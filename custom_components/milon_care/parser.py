@@ -1,0 +1,278 @@
+"""Pure parsing helpers for milon care API responses (no Home Assistant imports).
+
+The ``stats`` endpoint returns ClickHouse-style JSON: ``meta`` (column list),
+``data`` (one object per training record) and ``rows`` (count). Field names
+used here come from that ``meta`` block. Units are taken as delivered:
+weights in kg, durations in seconds, distance in metres (to be confirmed
+against real data, see README).
+"""
+from __future__ import annotations
+
+from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta, tzinfo
+from typing import Any
+
+
+@dataclass
+class DeviceSet:
+    """One record of one device in a training session."""
+
+    time: datetime
+    device_id: int | None
+    device: str
+    exercise: str | None
+    family: str | None
+    category: str | None  # "s" strength, "c" cardio
+    weight: float | None  # average weight (t_aw)
+    max_weight: float | None  # t_mw
+    reps: int | None  # t_moves
+    duration: int | None  # t_d
+    power: float | None  # t_apw
+    distance: float | None  # t_dist
+    avg_hr: int | None  # t_ahr
+    stars: int | None  # t_stars
+
+    @property
+    def volume(self) -> float:
+        if self.category != "s" or not self.weight or not self.reps:
+            return 0.0
+        return float(self.weight) * int(self.reps)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "time": self.time.isoformat(),
+            "device": self.device,
+            "exercise": self.exercise,
+            "family": self.family,
+            "category": self.category,
+            "weight": self.weight,
+            "max_weight": self.max_weight,
+            "reps": self.reps,
+            "duration": self.duration,
+            "power": self.power,
+            "distance": self.distance,
+            "avg_hr": self.avg_hr,
+            "stars": self.stars,
+            "volume": round(self.volume, 1),
+        }
+
+
+@dataclass
+class Session:
+    """All records of one calendar day (local time)."""
+
+    day: date
+    sets: list[DeviceSet] = field(default_factory=list)
+
+    @property
+    def start(self) -> datetime:
+        return min(s.time for s in self.sets)
+
+    @property
+    def end(self) -> datetime:
+        return max(s.time for s in self.sets)
+
+    @property
+    def devices(self) -> int:
+        return len({s.device_id or s.device for s in self.sets})
+
+    @property
+    def strength_sets(self) -> list[DeviceSet]:
+        return [s for s in self.sets if s.category == "s"]
+
+    @property
+    def volume(self) -> float:
+        return _num(round(sum(s.volume for s in self.sets), 1)) or 0
+
+    @property
+    def max_weight(self) -> float | None:
+        values = [
+            v
+            for s in self.strength_sets
+            for v in (s.max_weight, s.weight)
+            if v is not None
+        ]
+        return max(values) if values else None
+
+    @property
+    def duration(self) -> int | None:
+        values = [s.duration for s in self.sets if s.duration is not None]
+        return sum(values) if values else None
+
+    @property
+    def distance(self) -> float | None:
+        values = [s.distance for s in self.sets if s.distance]
+        return sum(values) if values else None
+
+    @property
+    def reps(self) -> int | None:
+        values = [s.reps for s in self.strength_sets if s.reps is not None]
+        return sum(values) if values else None
+
+
+@dataclass
+class TrainingSummary:
+    sessions: list[Session]
+    # Latest known record per device (for "weight per device" tracking).
+    latest_per_device: dict[str, DeviceSet]
+
+    @property
+    def last(self) -> Session | None:
+        return self.sessions[-1] if self.sessions else None
+
+    def sessions_since(self, now: datetime, days: int) -> int:
+        cutoff = (now - timedelta(days=days)).date()
+        return sum(1 for s in self.sessions if s.day > cutoff)
+
+
+def _num(value: Any) -> float | None:
+    if value is None or value == "":
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return int(number) if number.is_integer() else number
+
+
+def _ts(value: Any, tz: tzinfo) -> datetime | None:
+    number = _num(value)
+    if number is None or number <= 0:
+        return None
+    if number > 1e12:  # milliseconds
+        number /= 1000
+    return datetime.fromtimestamp(number, tz)
+
+
+def build_device_catalogue(device_types: Any) -> dict[int, dict[str, Any]]:
+    """Map device type id -> {name, family, exercises{id: name}}."""
+    catalogue: dict[int, dict[str, Any]] = {}
+    if not isinstance(device_types, list):
+        return catalogue
+    for item in device_types:
+        if not isinstance(item, dict) or "id" not in item:
+            continue
+        exercises = {}
+        for ex in item.get("exercises") or []:
+            names = ex.get("name") or {}
+            exercises[str(ex.get("id"))] = names
+        catalogue[int(item["id"])] = {
+            "name": item.get("name") or f"Device {item['id']}",
+            "family": item.get("family"),
+            "exercises": exercises,
+        }
+    return catalogue
+
+
+def _exercise_name(
+    catalogue_entry: dict[str, Any] | None, raw: Any, language: str
+) -> str | None:
+    if raw in (None, ""):
+        return None
+    if catalogue_entry:
+        names = catalogue_entry["exercises"].get(str(raw))
+        if names:
+            return names.get(language) or names.get("en_gb") or next(iter(names.values()))
+    return str(raw)
+
+
+def stats_rows(stats: Any) -> list[dict[str, Any]]:
+    """Extract the record list from a ``stats`` response."""
+    if isinstance(stats, dict):
+        rows = stats.get("data")
+    else:
+        rows = stats
+    if not isinstance(rows, list):
+        return []
+    return [r for r in rows if isinstance(r, dict) and not r.get("is_deleted")]
+
+
+def summarize(
+    stats: Any,
+    catalogue: dict[int, dict[str, Any]],
+    tz: tzinfo,
+    language: str = "de_de",
+) -> TrainingSummary:
+    """Group ``stats`` records into daily sessions."""
+    by_day: dict[date, list[DeviceSet]] = defaultdict(list)
+    latest: dict[str, DeviceSet] = {}
+
+    for row in stats_rows(stats):
+        when = _ts(row.get("t"), tz)
+        if when is None:
+            continue
+        device_id = _num(row.get("d_id"))
+        device_id = int(device_id) if device_id is not None else None
+        entry = catalogue.get(device_id) if device_id is not None else None
+        device_name = (entry or {}).get("name") or (
+            f"Device {device_id}" if device_id is not None else "Unknown"
+        )
+        record = DeviceSet(
+            time=when,
+            device_id=device_id,
+            device=device_name,
+            exercise=_exercise_name(entry, row.get("d_exercise"), language),
+            family=row.get("d_family") or (entry or {}).get("family"),
+            category=row.get("d_category"),
+            weight=_num(row.get("t_aw")),
+            max_weight=_num(row.get("t_mw")),
+            reps=_num(row.get("t_moves")),
+            duration=_num(row.get("t_d")),
+            power=_num(row.get("t_apw")),
+            distance=_num(row.get("t_dist")),
+            avg_hr=_num(row.get("t_ahr")),
+            stars=_num(row.get("t_stars")),
+        )
+        by_day[when.date()].append(record)
+        key = device_name if not record.exercise else f"{device_name} – {record.exercise}"
+        if key not in latest or latest[key].time <= when:
+            latest[key] = record
+
+    sessions = [
+        Session(day=day, sets=sorted(sets, key=lambda s: s.time))
+        for day, sets in sorted(by_day.items())
+    ]
+    return TrainingSummary(sessions=sessions, latest_per_device=latest)
+
+
+def body_age(data: Any) -> dict[str, Any]:
+    """Flatten ``bodyAge/read/<auid>`` into a dict of ages."""
+    rows = (data or {}).get("rows") if isinstance(data, dict) else None
+    if not rows:
+        return {}
+    row = rows[-1]
+    muscle = row.get("muscleAge") or {}
+    return {
+        "age": _num(row.get("age")),
+        "bio_age": _num(row.get("bioAge")),
+        "muscle_age": _num(muscle.get("bioAge")),
+        "cardio_age": _num((row.get("cardioAge") or {}).get("bioAge")),
+        "mobility_age": _num((row.get("mobilityAge") or {}).get("bioAge")),
+        "muscle_groups": {
+            group: _num((values or {}).get("bioAge"))
+            for group, values in (muscle.get("muscleGroups") or {}).items()
+        },
+    }
+
+
+def paired_studios(data: Any) -> list[dict[str, Any]]:
+    """Normalise ``studio/getPairedUserStudioInfo`` to a list of dicts."""
+    if isinstance(data, list):
+        return [d for d in data if isinstance(d, dict)]
+    if isinstance(data, dict):
+        for key in ("data", "studios", "items"):
+            if isinstance(data.get(key), list):
+                return [d for d in data[key] if isinstance(d, dict)]
+        return [data] if data else []
+    return []
+
+
+def studio_name(studio: dict[str, Any]) -> str | None:
+    for key in ("studioname", "studioName", "name", "displayName", "title"):
+        if studio.get(key):
+            return str(studio[key])
+    nested = studio.get("studio")
+    if isinstance(nested, dict):
+        return studio_name(nested)
+    return None

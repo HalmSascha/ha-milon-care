@@ -1,0 +1,56 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "milon care (milonME NEXT)",
+        "description": "Melde dich mit E-Mail und Passwort deiner milonME-NEXT-App an. Das Passwort wird nur einmal für die Anmeldung verwendet und nicht gespeichert.",
+        "data": {"email": "E-Mail", "password": "Passwort"}
+      },
+      "reauth_confirm": {
+        "title": "Erneut anmelden",
+        "description": "Die milon-Anmeldung für {email} ist abgelaufen. Gib das Passwort deiner milonME-NEXT-App erneut ein.",
+        "data": {"password": "Passwort"}
+      }
+    },
+    "error": {
+      "invalid_auth": "E-Mail oder Passwort ist falsch.",
+      "cannot_connect": "Die milon-Server sind nicht erreichbar.",
+      "unknown": "Unerwarteter Fehler, siehe Protokoll."
+    },
+    "abort": {
+      "already_configured": "Dieses milon-Konto ist bereits eingerichtet.",
+      "reauth_successful": "Erneut angemeldet.",
+      "wrong_account": "Das ist ein anderes milon-Konto als das eingerichtete."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "milon care Optionen",
+        "data": {"scan_interval": "Abfrageintervall in Sekunden (mindestens 600)"}
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "studio_paired": {"name": "Studio verbunden"}
+    },
+    "sensor": {
+      "last_training": {"name": "Letztes Training"},
+      "last_training_devices": {"name": "Letztes Training Geräte"},
+      "last_training_volume": {"name": "Letztes Training Volumen"},
+      "last_training_max_weight": {"name": "Letztes Training schwerstes Gewicht"},
+      "last_training_reps": {"name": "Letztes Training Wiederholungen"},
+      "last_training_duration": {"name": "Letztes Training Dauer"},
+      "last_training_distance": {"name": "Letztes Training Distanz"},
+      "trainings_7d": {"name": "Trainings letzte 7 Tage"},
+      "trainings_30d": {"name": "Trainings letzte 30 Tage"},
+      "trainings_total": {"name": "Trainings gesamt"},
+      "bio_age": {"name": "Körperalter"},
+      "muscle_age": {"name": "Muskelalter"},
+      "cardio_age": {"name": "Cardio-Alter"},
+      "mobility_age": {"name": "Beweglichkeitsalter"},
+      "device_weight": {"name": "Gewicht {device}"}
+    }
+  }
+}

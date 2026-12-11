@@ -1,0 +1,785 @@
+[
+ {
+  "id": 501,
+  "manufacturer": "milon",
+  "name": "Q BIKE",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "C",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Bike",
+     "en_gb": "Bike"
+    }
+   }
+  ]
+ },
+ {
+  "id": 502,
+  "manufacturer": "milon",
+  "name": "Q CROSSWALKER",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "C",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Crosstrainer",
+     "en_gb": "Crosstrainer"
+    }
+   }
+  ]
+ },
+ {
+  "id": 1600,
+  "manufacturer": "milon",
+  "name": "X CHEST",
+  "image": null,
+  "family": "X",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Brustpresse",
+     "en_gb": "Chest Press"
+    }
+   },
+   {
+    "id": 2,
+    "name": {
+     "de_de": "Butterfly",
+     "en_gb": "Butterfly"
+    }
+   },
+   {
+    "id": 3,
+    "name": {
+     "de_de": "Butterfly im Ausfallschritt",
+     "en_gb": "Lunged Butterfly"
+    }
+   }
+  ]
+ },
+ {
+  "id": 1601,
+  "manufacturer": "milon",
+  "name": "X BACK",
+  "image": null,
+  "family": "X",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Ruderzug eng",
+     "en_gb": "Row close"
+    }
+   },
+   {
+    "id": 2,
+    "name": {
+     "de_de": "Ruderzug breit",
+     "en_gb": "Row wide"
+    }
+   },
+   {
+    "id": 3,
+    "name": {
+     "de_de": "Butterfly Reverse",
+     "en_gb": "Butterfly Reverse"
+    }
+   }
+  ]
+ },
+ {
+  "id": 1602,
+  "manufacturer": "milon",
+  "name": "X LAT",
+  "image": null,
+  "family": "X",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Latzug breit",
+     "en_gb": "Pulldown wide"
+    }
+   },
+   {
+    "id": 2,
+    "name": {
+     "de_de": "Latzug eng",
+     "en_gb": "Pulldown close"
+    }
+   },
+   {
+    "id": 3,
+    "name": {
+     "de_de": "Überzug",
+     "en_gb": "Pullover"
+    }
+   }
+  ]
+ },
+ {
+  "id": 1603,
+  "manufacturer": "milon",
+  "name": "X SHOULDER",
+  "image": null,
+  "family": "X",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Schulterdrücken",
+     "en_gb": "Shoulder Press"
+    }
+   },
+   {
+    "id": 2,
+    "name": {
+     "de_de": "Frontheben",
+     "en_gb": "Front Raise"
+    }
+   },
+   {
+    "id": 3,
+    "name": {
+     "de_de": "Seitheben im Untergriff",
+     "en_gb": "Lateral Raise underhand grip"
+    }
+   }
+  ]
+ },
+ {
+  "id": 547,
+  "manufacturer": "milon",
+  "name": "Q BIKE LE",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "C",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Bike LE",
+     "en_gb": "Bike LE"
+    }
+   }
+  ]
+ },
+ {
+  "id": 531,
+  "manufacturer": "milon",
+  "name": "Q BACK EXTENSION",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Back Extension",
+     "en_gb": "Back Extension"
+    }
+   }
+  ]
+ },
+ {
+  "id": 708,
+  "manufacturer": "milon",
+  "name": "Q LAT PULL V2",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Lat Pulldown",
+     "en_gb": "Lat Pulldown"
+    }
+   }
+  ]
+ },
+ {
+  "id": 709,
+  "manufacturer": "milon",
+  "name": "Q SHOULDER PRESS V2",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Shoulder Press",
+     "en_gb": "Shoulder Press"
+    }
+   }
+  ]
+ },
+ {
+  "id": 1,
+  "manufacturer": "magicline",
+  "name": "Magicline Physical Checkin Device",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": []
+ },
+ {
+  "id": 1604,
+  "manufacturer": "milon",
+  "name": "X LEG",
+  "image": null,
+  "family": "X",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Belt Squat",
+     "en_gb": "Belt Squat"
+    }
+   },
+   {
+    "id": 2,
+    "name": {
+     "de_de": "Kniebeuge mit Griffen",
+     "en_gb": "Squat with grips"
+    }
+   },
+   {
+    "id": 3,
+    "name": {
+     "de_de": "Ausfallschritt",
+     "en_gb": "Lunge"
+    }
+   },
+   {
+    "id": 4,
+    "name": {
+     "de_de": "Rumänisches Kreuzheben",
+     "en_gb": "Romanian Deadlift"
+    }
+   }
+  ]
+ },
+ {
+  "id": 533,
+  "manufacturer": "milon",
+  "name": "Q SEATED ROW",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Seated Rowing",
+     "en_gb": "Seated Rowing"
+    }
+   }
+  ]
+ },
+ {
+  "id": 534,
+  "manufacturer": "milon",
+  "name": "Q ABDOMINAL CRUNCH",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Abdominal Crunch",
+     "en_gb": "Abdominal Crunch"
+    }
+   }
+  ]
+ },
+ {
+  "id": 536,
+  "manufacturer": "milon",
+  "name": "Q LEG CURL",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Leg Curl",
+     "en_gb": "Leg Curl"
+    }
+   }
+  ]
+ },
+ {
+  "id": 8300,
+  "manufacturer": "milon",
+  "name": "PUMP LEG EXTENSION",
+  "image": null,
+  "family": "pump",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Leg Extension",
+     "en_gb": "Leg Extension"
+    }
+   }
+  ]
+ },
+ {
+  "id": 8301,
+  "manufacturer": "milon",
+  "name": "PUMP PRONE LEG CURL",
+  "image": null,
+  "family": "pump",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Prone Leg Curl",
+     "en_gb": "Prone Leg Curl"
+    }
+   }
+  ]
+ },
+ {
+  "id": 535,
+  "manufacturer": "milon",
+  "name": "Q LEG EXTENSION",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Leg Extension",
+     "en_gb": "Leg Extension"
+    }
+   }
+  ]
+ },
+ {
+  "id": 550,
+  "manufacturer": "milon",
+  "name": "Q DIPS",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Dips",
+     "en_gb": "Dips"
+    }
+   }
+  ]
+ },
+ {
+  "id": 8302,
+  "manufacturer": "milon",
+  "name": "PUMP ABDUCTOR UPRIGHT",
+  "image": null,
+  "family": "pump",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Abductor Upright",
+     "en_gb": "Abductor Upright"
+    }
+   }
+  ]
+ },
+ {
+  "id": 8304,
+  "manufacturer": "milon",
+  "name": "PUMP HIP THRUST",
+  "image": null,
+  "family": "pump",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Hip Thrust",
+     "en_gb": "Hip Thrust"
+    }
+   }
+  ]
+ },
+ {
+  "id": 532,
+  "manufacturer": "milon",
+  "name": "Q CHEST PRESS",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Chest Press",
+     "en_gb": "Chest Press"
+    }
+   }
+  ]
+ },
+ {
+  "id": 537,
+  "manufacturer": "milon",
+  "name": "Q LEG PRESS",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Leg Press",
+     "en_gb": "Leg Press"
+    }
+   }
+  ]
+ },
+ {
+  "id": 538,
+  "manufacturer": "milon",
+  "name": "Q SHOULDER PRESS",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Shoulder Press",
+     "en_gb": "Shoulder Press"
+    }
+   }
+  ]
+ },
+ {
+  "id": 539,
+  "manufacturer": "milon",
+  "name": "Q LAT PULL",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Lat Pulldown",
+     "en_gb": "Lat Pulldown"
+    }
+   }
+  ]
+ },
+ {
+  "id": 540,
+  "manufacturer": "milon",
+  "name": "Q BICEPS",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Biceps",
+     "en_gb": "Biceps"
+    }
+   }
+  ]
+ },
+ {
+  "id": 543,
+  "manufacturer": "milon",
+  "name": "Q ABDUCTOR",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Abductor",
+     "en_gb": "Abductor"
+    }
+   }
+  ]
+ },
+ {
+  "id": 8309,
+  "manufacturer": "milon",
+  "name": "PUMP DUAL CHEST PRESS",
+  "image": null,
+  "family": "pump",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Dual Chest Press",
+     "en_gb": "Dual Chest Press"
+    }
+   }
+  ]
+ },
+ {
+  "id": 544,
+  "manufacturer": "milon",
+  "name": "Q BUTTERFLY",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Butterfly",
+     "en_gb": "Butterfly"
+    }
+   }
+  ]
+ },
+ {
+  "id": 545,
+  "manufacturer": "milon",
+  "name": "Q BUTTERFLY REV",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Butterfly Reverse",
+     "en_gb": "Butterfly Reverse"
+    }
+   }
+  ]
+ },
+ {
+  "id": 546,
+  "manufacturer": "milon",
+  "name": "Q ROTATOR KOMBI",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Rotator",
+     "en_gb": "Rotator"
+    }
+   }
+  ]
+ },
+ {
+  "id": 548,
+  "manufacturer": "milon",
+  "name": "Q ROTATOR LINKS",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Rotator Left",
+     "en_gb": "Rotator Left"
+    }
+   }
+  ]
+ },
+ {
+  "id": 8307,
+  "manufacturer": "milon",
+  "name": "PUMP SIDE RAISE",
+  "image": null,
+  "family": "pump",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Side Raise",
+     "en_gb": "Side Raise"
+    }
+   }
+  ]
+ },
+ {
+  "id": 8308,
+  "manufacturer": "milon",
+  "name": "PUMP SHOULDER PRESS",
+  "image": null,
+  "family": "pump",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Shoulder Press",
+     "en_gb": "Shoulder Press"
+    }
+   }
+  ]
+ },
+ {
+  "id": 549,
+  "manufacturer": "milon",
+  "name": "Q ROTATOR RECHTS",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Rotator Right",
+     "en_gb": "Rotator Right"
+    }
+   }
+  ]
+ },
+ {
+  "id": 710,
+  "manufacturer": "milon",
+  "name": "Q LEG PRESS V2",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Leg Press",
+     "en_gb": "Leg Press"
+    }
+   }
+  ]
+ },
+ {
+  "id": 551,
+  "manufacturer": "milon",
+  "name": "Q HIP THRUST",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Hip Thrust",
+     "en_gb": "Hip Thrust"
+    }
+   }
+  ]
+ },
+ {
+  "id": 541,
+  "manufacturer": "milon",
+  "name": "Q TRICEPS",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Triceps Extension",
+     "en_gb": "Triceps Extension"
+    }
+   }
+  ]
+ },
+ {
+  "id": 542,
+  "manufacturer": "milon",
+  "name": "Q ADDUCTOR",
+  "image": null,
+  "family": "Q",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Adductor",
+     "en_gb": "Adductor"
+    }
+   }
+  ]
+ },
+ {
+  "id": 8303,
+  "manufacturer": "milon",
+  "name": "PUMP ROW",
+  "image": null,
+  "family": "pump",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Row",
+     "en_gb": "Row"
+    }
+   }
+  ]
+ },
+ {
+  "id": 8305,
+  "manufacturer": "milon",
+  "name": "PUMP PULL DOWN",
+  "image": null,
+  "family": "pump",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Pull Down",
+     "en_gb": "Pull Down"
+    }
+   }
+  ]
+ },
+ {
+  "id": 8306,
+  "manufacturer": "milon",
+  "name": "PUMP CHEST SQUEEZER",
+  "image": null,
+  "family": "pump",
+  "deviceclass": "S",
+  "exercises": [
+   {
+    "id": 1,
+    "name": {
+     "de_de": "Chest Squeezer",
+     "en_gb": "Chest Squeezer"
+    }
+   }
+  ]
+ }
+]

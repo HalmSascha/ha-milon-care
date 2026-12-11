@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Eigenes Motiv: Trainingszirkel (Ring aus Stationen) mit steigender Kurve. Keine fremde Marke. -->
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#16324f"/>
+  <g fill="#2a78d6">
+    <circle cx="128" cy="44" r="13"/><circle cx="187" cy="69" r="13"/><circle cx="212" cy="128" r="13"/>
+    <circle cx="187" cy="187" r="13"/><circle cx="128" cy="212" r="13"/><circle cx="69" cy="187" r="13"/>
+    <circle cx="44" cy="128" r="13"/><circle cx="69" cy="69" r="13"/>
+  </g>
+  <circle cx="128" cy="128" r="84" fill="none" stroke="#2a78d6" stroke-width="4" stroke-dasharray="6 10" opacity="0.7"/>
+  <polyline points="82,160 112,134 136,146 174,100" fill="none" stroke="#fdd835" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="182,88 186,118 156,104" fill="#fdd835"/>
+</svg>

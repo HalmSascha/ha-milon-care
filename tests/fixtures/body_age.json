@@ -1,0 +1,44 @@
+{
+ "rows": [
+  {
+   "t": 1796999024,
+   "age": 40.0,
+   "bioAge": 38.5,
+   "muscleAge": {
+    "muscleGroups": {
+     "arms": {
+      "bioAge": 36.0
+     },
+     "back": {
+      "bioAge": null
+     },
+     "chest": {
+      "bioAge": 41.0
+     },
+     "body": {
+      "bioAge": null
+     },
+     "gluteus": {
+      "bioAge": null
+     },
+     "legs": {
+      "bioAge": 39.0
+     },
+     "shoulders": {
+      "bioAge": null
+     }
+    },
+    "bioAge": 37.2
+   },
+   "cardioAge": {
+    "bioAge": null
+   },
+   "mobilityAge": {
+    "bioAge": null
+   }
+  }
+ ],
+ "scope": "BodyAge",
+ "type": "read",
+ "editor": 12345
+}

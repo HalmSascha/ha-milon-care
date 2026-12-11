@@ -1,0 +1,238 @@
+[
+ {
+  "name": "auid",
+  "type": "UInt64"
+ },
+ {
+  "name": "suid",
+  "type": "Nullable(UInt64)"
+ },
+ {
+  "name": "t",
+  "type": "UInt64"
+ },
+ {
+  "name": "gender",
+  "type": "Nullable(Enum8('f' = 0, 'm' = 1, 'n' = 2))"
+ },
+ {
+  "name": "age",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "height",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "weight",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "d_id",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "d_category",
+  "type": "Nullable(Enum8('s' = 1, 'c' = 2))"
+ },
+ {
+  "name": "d_exercise",
+  "type": "Nullable(String)"
+ },
+ {
+  "name": "d_manufacturer",
+  "type": "String"
+ },
+ {
+  "name": "d_family",
+  "type": "Nullable(Enum8('Q' = 1, 'X' = 2, 'pump' = 3, 'five' = 4))"
+ },
+ {
+  "name": "d_mode",
+  "type": "Nullable(Enum8('free' = 1, 'circle' = 2))"
+ },
+ {
+  "name": "d_serial",
+  "type": "Nullable(String)"
+ },
+ {
+  "name": "d_version",
+  "type": "Nullable(String)"
+ },
+ {
+  "name": "d_setting",
+  "type": "Nullable(String)"
+ },
+ {
+  "name": "d_trainer",
+  "type": "Nullable(UInt64)"
+ },
+ {
+  "name": "tp",
+  "type": "Nullable(String)"
+ },
+ {
+  "name": "tp_id",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "tp_actid",
+  "type": "Nullable(String)"
+ },
+ {
+  "name": "tp_progress",
+  "type": "Nullable(String)"
+ },
+ {
+  "name": "tp_iteration",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "tp_set",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "ng_mode",
+  "type": "Nullable(Enum8('az' = 1, 'ka' = 2, 'kz' = 3, 'fg' = 4))"
+ },
+ {
+  "name": "ng_id",
+  "type": "Nullable(String)"
+ },
+ {
+  "name": "details",
+  "type": "Nullable(String)"
+ },
+ {
+  "name": "sid",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "sid_home",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "t_d",
+  "type": "UInt64"
+ },
+ {
+  "name": "t_aw",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "t_adw",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "t_moves",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "t_mw",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "t_mdw",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "t_ws",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "t_mode",
+  "type": "Nullable(String)"
+ },
+ {
+  "name": "t_mode2",
+  "type": "Nullable(String)"
+ },
+ {
+  "name": "t_mode3",
+  "type": "Nullable(String)"
+ },
+ {
+  "name": "t_apw",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "t_mpw",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "t_dist",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "t_arpm",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "t_mrpm",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "t_steps",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "t_elevation",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "t_ahr",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "t_mhr",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "t_hrscore",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "tz",
+  "type": "Nullable(String)"
+ },
+ {
+  "name": "t_feedback",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "t_quality",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "t_stars",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "ikm_time",
+  "type": "Nullable(UInt64)"
+ },
+ {
+  "name": "ikm_avg_value",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "ikm_avg_value_predicted",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "ikm_peak_position",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "ikm_peak_value",
+  "type": "Nullable(UInt32)"
+ },
+ {
+  "name": "version",
+  "type": "UInt64"
+ },
+ {
+  "name": "is_deleted",
+  "type": "UInt8"
+ }
+]

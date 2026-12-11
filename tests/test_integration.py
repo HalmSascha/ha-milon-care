@@ -1,0 +1,184 @@
+"""Config flow and setup tests against a mocked milon backend."""
+from __future__ import annotations
+
+from datetime import datetime, timedelta
+
+from homeassistant import config_entries
+from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+
+from custom_components.milon_care.const import (
+    API_BASE,
+    CONF_AUID,
+    CONF_REFRESH_TOKEN,
+    DOMAIN,
+    LOGOUT_URL,
+    TOKEN_URL,
+)
+
+from .conftest import AUID, load, stats_response, strength_row
+
+PROFILE = {"auid": AUID, "firstname": "Erika", "lastname": "Muster", "email": "erika@example.com"}
+
+
+def _tokens(refresh: str) -> dict:
+    return {
+        "access_token": "access-" + refresh,
+        "expires_in": 300,
+        "refresh_expires_in": 5184000,
+        "refresh_token": refresh,
+        "token_type": "Bearer",
+    }
+
+
+def _mock_api(aioclient_mock: AiohttpClientMocker, stats_rows=None, studios=None) -> None:
+    aioclient_mock.get(f"{API_BASE}/profile", json=PROFILE)
+    aioclient_mock.get(f"{API_BASE}/stats", json=stats_response(stats_rows or []))
+    aioclient_mock.get(f"{API_BASE}/device/deviceTypes", json=load("device_types.json"))
+    aioclient_mock.get(
+        f"{API_BASE}/studio/getPairedUserStudioInfo", json=studios if studios is not None else []
+    )
+    aioclient_mock.get(f"{API_BASE}/bodyAge/read/{AUID}", json=load("body_age.json"))
+    aioclient_mock.get(f"{API_BASE}/strength/{AUID}", json={"data": []})
+
+
+async def test_user_flow_stores_token_not_password(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    # First call: password grant, second: refresh grant while reading the profile.
+    aioclient_mock.post(TOKEN_URL, json=_tokens("rt-1"))
+    _mock_api(aioclient_mock)
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    assert result["type"] is FlowResultType.FORM
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_EMAIL: " erika@example.com ", CONF_PASSWORD: "secret"}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "milon (Erika Muster)"
+    data = result["data"]
+    assert data[CONF_AUID] == AUID
+    assert data[CONF_REFRESH_TOKEN] == "rt-1"
+    assert data[CONF_EMAIL] == "erika@example.com"
+    assert CONF_PASSWORD not in data
+    assert "secret" not in str(data)
+
+    # The password grant was sent as form data with the public client id.
+    first_call = aioclient_mock.mock_calls[0]
+    assert str(first_call[1]) == TOKEN_URL
+    assert first_call[2]["grant_type"] == "password"
+    assert first_call[2]["client_id"] == "milon-member"
+
+
+async def test_user_flow_invalid_auth(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    aioclient_mock.post(
+        TOKEN_URL,
+        status=401,
+        json={"error": "invalid_grant", "error_description": "Invalid user credentials"},
+    )
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_EMAIL: "x@example.com", CONF_PASSWORD: "wrong"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "invalid_auth"}
+
+
+async def _setup(hass, aioclient_mock, **kwargs) -> MockConfigEntry:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=str(AUID),
+        data={CONF_EMAIL: "erika@example.com", CONF_AUID: AUID, CONF_REFRESH_TOKEN: "rt-old"},
+    )
+    entry.add_to_hass(hass)
+    aioclient_mock.post(TOKEN_URL, json=_tokens("rt-new"))
+    _mock_api(aioclient_mock, **kwargs)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def test_setup_without_training_data(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    entry = await _setup(hass, aioclient_mock)
+    # Rotated refresh token is persisted.
+    assert entry.data[CONF_REFRESH_TOKEN] == "rt-new"
+
+    assert hass.states.get("binary_sensor.milon_studio_paired").state == "off"
+    assert hass.states.get("sensor.milon_last_training").state == "unknown"
+    assert hass.states.get("sensor.milon_trainings_total").state == "0"
+    assert hass.states.get("sensor.milon_body_age").state == "38.5"
+    assert hass.states.get("sensor.milon_cardio_age").state == "unknown"
+
+    # The API was called with bearer token and API version header.
+    stats_call = next(c for c in aioclient_mock.mock_calls if str(c[1]).endswith("/stats"))
+    assert stats_call[3]["Authorization"] == "Bearer access-rt-new"
+    assert stats_call[3]["x-api-version"] == "1.0.0"
+
+
+async def test_setup_with_training_data(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    now = dt_util.now()
+    t1 = int((now - timedelta(days=1)).timestamp())
+    rows = [strength_row(t1, 537, 80, 20), strength_row(t1 + 90, 532, 40, 18)]
+    await _setup(
+        hass, aioclient_mock, stats_rows=rows, studios=[{"studioname": "Studio Test"}]
+    )
+
+    paired = hass.states.get("binary_sensor.milon_studio_paired")
+    assert paired.state == "on"
+    assert paired.attributes["studios"] == ["Studio Test"]
+
+    assert hass.states.get("sensor.milon_last_training_devices").state == "2"
+    assert hass.states.get("sensor.milon_last_training_volume").state == str(80 * 20 + 40 * 18)
+    assert hass.states.get("sensor.milon_last_training_heaviest_weight").state == "85"
+    assert hass.states.get("sensor.milon_trainings_last_7_days").state == "1"
+
+    last = hass.states.get("sensor.milon_last_training")
+    assert len(last.attributes["sets"]) == 2
+    assert last.attributes["sets"][0]["device"] == "Q LEG PRESS"
+
+    # One weight sensor per machine (language of the test instance is English).
+    weight = hass.states.get("sensor.milon_weight_q_leg_press_leg_press")
+    assert weight is not None
+    assert weight.state == "80"
+    assert weight.attributes["reps"] == 20
+
+
+async def test_remove_entry_logs_out(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    entry = await _setup(hass, aioclient_mock)
+    aioclient_mock.post(LOGOUT_URL, status=204)
+    assert await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    assert any(str(c[1]) == LOGOUT_URL for c in aioclient_mock.mock_calls)
+
+
+async def test_auth_failure_starts_reauth(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=str(AUID),
+        data={CONF_EMAIL: "erika@example.com", CONF_AUID: AUID, CONF_REFRESH_TOKEN: "rt-dead"},
+    )
+    entry.add_to_hass(hass)
+    aioclient_mock.post(TOKEN_URL, status=400, json={"error": "invalid_grant"})
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    flows = hass.config_entries.flow.async_progress()
+    assert any(f["context"]["source"] == "reauth" for f in flows)
