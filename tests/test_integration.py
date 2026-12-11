@@ -204,7 +204,7 @@ async def test_diagnostics_raw_rows_redacted(
 
     now = dt_util.now()
     t1 = int((now - timedelta(days=1)).timestamp())
-    rows = [strength_row(t1, 537, 80, 20, suid=777, sid=910, d_serial="ABC123")]
+    rows = [strength_row(t1, 537, 80, 20, suid=777, sid=910, d_serial="ABC123", gender="m", age=52, height=183, weight=82000)]
     entry = await _setup(hass, aioclient_mock, stats_rows=rows)
     diag = await async_get_config_entry_diagnostics(hass, entry)
     raw = diag["last_day_raw"]
@@ -212,4 +212,8 @@ async def test_diagnostics_raw_rows_redacted(
     assert raw[0]["t_aw"] == 80000
     assert raw[0]["auid"] == "**REDACTED**"
     assert raw[0]["d_serial"] == "**REDACTED**"
+    for key in ("gender", "age", "height", "weight"):
+        assert raw[0][key] == "**REDACTED**", key
+    # Training values stay readable for unit checks.
+    assert raw[0]["t_moves"] == 20
     assert "refresh_token" not in str(diag["entry"]) or diag["entry"]["refresh_token"] == "**REDACTED**"

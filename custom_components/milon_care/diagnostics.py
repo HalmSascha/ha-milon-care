@@ -10,8 +10,12 @@ from homeassistant.core import HomeAssistant
 from . import MilonConfigEntry
 from .const import CONF_AUID, CONF_REFRESH_TOKEN
 
-# Identifiers in raw training records (user, studio, machine, trainer).
-RAW_REDACT = {"auid", "suid", "sid", "sid_home", "d_serial", "d_trainer", "tp_actid"}
+# Identifiers and body data in raw training records. Diagnostics are often
+# attached to public issues, so gender, age, height and body weight go too.
+RAW_REDACT = {
+    "auid", "suid", "sid", "sid_home", "d_serial", "d_trainer", "tp_actid",
+    "gender", "age", "height", "weight",
+}
 
 TO_REDACT = {
     CONF_EMAIL,
@@ -24,6 +28,8 @@ TO_REDACT = {
     "birthdate",
     "email",
     "push_token",
+    "gender",
+    "language",
     "profile_image",
     "profile_image_signature",
     "banner_image",
@@ -56,7 +62,8 @@ async def async_get_config_entry_diagnostics(
         # Raw records of the last training day, all columns, identifiers redacted.
         # Needed to map API columns to what the app shows (units, totals).
         "last_day_raw": [async_redact_data(r, RAW_REDACT) for r in data.raw_last_day],
-        "body_age": data.body_age,
+        # Only which age values exist, not the values themselves (health data).
+        "body_age_present": {k: v is not None for k, v in data.body_age.items()},
         "strength_shape": type(data.raw_strength).__name__,
         "strength_raw": async_redact_data(data.raw_strength, RAW_REDACT)
         if isinstance(data.raw_strength, (dict, list))
