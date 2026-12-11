@@ -89,6 +89,9 @@
       },
       "device_weight": {
         "name": "Weight {device}"
+      },
+      "last_training_energy": {
+        "name": "Last training energy"
       }
     }
   }

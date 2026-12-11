@@ -14,6 +14,9 @@ from datetime import date, datetime, timedelta, tzinfo
 from typing import Any
 
 
+KCAL_IN_JOULE = 4184
+
+
 @dataclass
 class DeviceSet:
     """One record of one device in a training session."""
@@ -32,12 +35,32 @@ class DeviceSet:
     distance: float | None  # t_dist
     avg_hr: int | None  # t_ahr
     stars: int | None  # t_stars
+    # Weight while lowering, kg (t_adw). Higher than `weight` in eccentric mode.
+    ecc_weight: float | None = None
+    work: float | None = None  # mechanical work in joules (t_ws)
+    mode: str | None = None  # t_mode, e.g. "excentric"
+    quality: int | None = None  # t_quality, 0-100
 
     @property
     def volume(self) -> float:
+        """Weight x reps, as the milonME NEXT app counts it.
+
+        With an eccentric weight the app uses the mean of the lifting and the
+        lowering weight (checked against the app on 2026-12-11: 7026 kg).
+        """
         if self.category != "s" or not self.weight or not self.reps:
             return 0.0
-        return float(self.weight) * int(self.reps)
+        weight = float(self.weight)
+        if self.ecc_weight:
+            weight = (weight + float(self.ecc_weight)) / 2
+        return weight * int(self.reps)
+
+    @property
+    def energy_kcal(self) -> float | None:
+        """Mechanical work in kcal, the figure the app shows as "kcal"."""
+        if self.work is None:
+            return None
+        return self.work / KCAL_IN_JOULE
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -54,6 +77,10 @@ class DeviceSet:
             "distance": self.distance,
             "avg_hr": self.avg_hr,
             "stars": self.stars,
+            "ecc_weight": self.ecc_weight,
+            "mode": self.mode,
+            "quality": self.quality,
+            "energy_kcal": round(self.energy_kcal, 2) if self.energy_kcal is not None else None,
             "volume": round(self.volume, 1),
         }
 
@@ -99,6 +126,11 @@ class Session:
     def duration(self) -> int | None:
         values = [s.duration for s in self.sets if s.duration is not None]
         return sum(values) if values else None
+
+    @property
+    def energy_kcal(self) -> float | None:
+        values = [s.energy_kcal for s in self.sets if s.energy_kcal is not None]
+        return round(sum(values), 1) if values else None
 
     @property
     def distance(self) -> float | None:
@@ -244,6 +276,10 @@ def summarize(
             distance=_num(row.get("t_dist")),
             avg_hr=_num(row.get("t_ahr")),
             stars=_num(row.get("t_stars")),
+            ecc_weight=_kg(row.get("t_adw")),
+            work=_num(row.get("t_ws")),
+            mode=row.get("t_mode") or None,
+            quality=_num(row.get("t_quality")),
         )
         by_day[when.date()].append(record)
         key = device_name if not record.exercise else f"{device_name} – {record.exercise}"

@@ -113,3 +113,30 @@ def test_weights_are_converted_from_grams():
     assert rec.weight == 40.5
     assert rec.max_weight == 41
     assert summary.last.volume == 486
+
+
+# Real Q-series circuit (2026-12-11), as the API delivered it: lifting weight,
+# lowering weight (grams), reps, mechanical work (J). The milonME NEXT app
+# showed 7026 kg and 85 kcal for this session.
+REAL_CIRCUIT = [
+    (535, 40000, 48000, 10, 27934), (535, 41000, 49000, 9, 25209), (535, 41000, 49000, 9, 25796),
+    (533, 40000, 48000, 10, 19284), (533, 40000, 48000, 10, 19031), (533, 40000, 48000, 10, 19423),
+    (534, 29000, 35000, 10, 14300), (534, 29000, 35000, 10, 14340), (534, 29000, 35000, 9, 12958),
+    (531, 31000, 37000, 10, 11649), (531, 32000, 38000, 9, 12005), (531, 33000, 40000, 10, 12596),
+    (536, 19000, 23000, 10, 13383), (536, 20000, 24000, 10, 14078), (536, 21000, 25000, 10, 14469),
+    (532, 47000, 56000, 12, 32720), (532, 48000, 58000, 12, 33872), (532, 49000, 59000, 11, 31788),
+]
+
+
+def test_real_circuit_matches_app_totals():
+    rows = [
+        strength_row(DAY1 + 70 * i, d_id, 0, reps, t_aw=aw, t_mw=aw, t_adw=adw, t_ws=ws, t_mode="excentric")
+        for i, (d_id, aw, adw, reps, ws) in enumerate(REAL_CIRCUIT)
+    ]
+    session = summarize(stats_response(rows), _catalogue(), TZ).last
+    assert session.devices == 6
+    assert len(session.sets) == 18
+    assert round(session.volume) == 7026  # app: 7026 kg
+    assert round(session.energy_kcal) == 85  # app: 85 kcal
+    assert session.max_weight == 49
+    assert session.sets[0].ecc_weight == 48

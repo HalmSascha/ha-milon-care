@@ -84,6 +84,14 @@ SENSORS: tuple[MilonSensorDescription, ...] = (
         value_fn=lambda d: _last(d).max_weight if _last(d) else None,
     ),
     MilonSensorDescription(
+        key="last_training_energy",
+        translation_key="last_training_energy",
+        native_unit_of_measurement="kcal",
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+        value_fn=lambda d: _last(d).energy_kcal if _last(d) else None,
+    ),
+    MilonSensorDescription(
         key="last_training_reps",
         translation_key="last_training_reps",
         state_class=SensorStateClass.MEASUREMENT,

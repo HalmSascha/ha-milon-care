@@ -64,7 +64,8 @@ Pro Konto ein Gerät „milon“ mit:
 |---|---|
 | Letztes Training | Zeitpunkt des letzten Datensatzes. Das Attribut `sets` listet jedes Gerät dieser Einheit auf (Gerät, Übung, Gewicht, Wiederholungen, Dauer, Leistung, Distanz, Puls, Sterne, Volumen) |
 | Letztes Training Geräte | Anzahl verschiedener Geräte in der letzten Einheit |
-| Letztes Training Volumen | Summe aus Gewicht × Wiederholungen über alle Kraftgeräte (kg) |
+| Letztes Training Volumen | Summe aus Gewicht × Wiederholungen über alle Kraftgeräte (kg). Im exzentrischen Modus zählt wie in der App das Mittel aus Gewicht beim Drücken und beim Ablassen |
+| Letztes Training Energie | Mechanische Arbeit der Einheit in kcal, der Wert, den die App als „kcal“ zeigt. Das ist die an den Geräten geleistete Arbeit, nicht der Kalorienverbrauch des Körpers, der um ein Mehrfaches höher liegt |
 | Letztes Training schwerstes Gewicht | Höchstes Gewicht der letzten Einheit (kg) |
 | Letztes Training Wiederholungen | Summe der Wiederholungen der letzten Einheit |
 | Letztes Training Dauer | Summe der Gerätezeiten der letzten Einheit |

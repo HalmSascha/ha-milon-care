@@ -145,6 +145,8 @@ async def test_setup_with_training_data(
     assert paired.attributes["studios"] == ["Studio Test"]
 
     assert hass.states.get("sensor.milon_last_training_devices").state == "2"
+    # No work column in the fixture rows -> no energy value.
+    assert hass.states.get("sensor.milon_last_training_energy").state == "unknown"
     assert hass.states.get("sensor.milon_last_training_volume").state == str(80 * 20 + 40 * 18)
     assert hass.states.get("sensor.milon_last_training_heaviest_weight").state == "85"
     assert hass.states.get("sensor.milon_trainings_last_7_days").state == "1"

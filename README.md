@@ -62,7 +62,8 @@ One device "milon" per account with:
 |---|---|
 | Last training | Time of the last record; attribute `sets` lists every device of that session (device, exercise, weight, reps, duration, power, distance, heart rate, stars, volume) |
 | Last training devices | Number of different machines in the last session |
-| Last training volume | Sum of weight × repetitions over all strength machines (kg) |
+| Last training volume | Sum of weight × repetitions over all strength machines (kg). In eccentric mode the weight is the mean of the lifting and the lowering weight, as in the app |
+| Last training energy | Mechanical work of the session in kcal, the value the app shows as "kcal". This is the work done on the machines, not the calories your body burned, which are several times higher |
 | Last training heaviest weight | Highest weight of the last session (kg) |
 | Last training repetitions | Sum of repetitions of the last session |
 | Last training duration | Sum of device durations of the last session |
