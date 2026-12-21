@@ -7,6 +7,7 @@ from homeassistant import config_entries
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers.selector import TextSelector, TextSelectorType
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
@@ -93,6 +94,44 @@ async def test_user_flow_invalid_auth(
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "invalid_auth"}
+
+
+def _assert_password_masked(result) -> None:
+    """The password field of a form must be a password text selector."""
+    field = result["data_schema"].schema[CONF_PASSWORD]
+    assert isinstance(field, TextSelector)
+    assert field.config["type"] == TextSelectorType.PASSWORD
+
+
+async def test_password_masked_in_user_form(hass: HomeAssistant) -> None:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    assert result["type"] is FlowResultType.FORM
+    _assert_password_masked(result)
+
+
+async def test_reauth_form_masked_and_updates_token(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    entry = await _setup(hass, aioclient_mock)
+    aioclient_mock.clear_requests()
+    aioclient_mock.post(TOKEN_URL, json=_tokens("rt-reauth"))
+    _mock_api(aioclient_mock)
+
+    result = await entry.start_reauth_flow(hass)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "reauth_confirm"
+    _assert_password_masked(result)
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_PASSWORD: "secret"}
+    )
+    await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reauth_successful"
+    assert entry.data[CONF_REFRESH_TOKEN] == "rt-reauth"
+    assert "secret" not in str(entry.data)
 
 
 async def _setup(hass, aioclient_mock, **kwargs) -> MockConfigEntry:
