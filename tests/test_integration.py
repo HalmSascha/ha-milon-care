@@ -1,21 +1,28 @@
 """Config flow and setup tests against a mocked milon backend."""
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+import logging
+from datetime import timedelta
 
+import aiohttp
+import pytest
 from homeassistant import config_entries
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.selector import TextSelector, TextSelectorType
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.milon_care.const import (
     API_BASE,
     CONF_AUID,
     CONF_REFRESH_TOKEN,
+    CONF_SCAN_INTERVAL,
     DOMAIN,
     LOGOUT_URL,
     TOKEN_URL,
@@ -256,3 +263,83 @@ async def test_diagnostics_raw_rows_redacted(
     # Training values stay readable for unit checks.
     assert raw[0]["t_moves"] == 20
     assert "refresh_token" not in str(diag["entry"]) or diag["entry"]["refresh_token"] == "**REDACTED**"
+
+
+@pytest.mark.parametrize(
+    ("failure", "reason"),
+    [
+        ({"status": 500}, "HTTP 500"),
+        # aiohttp puts the full URL into the text of some errors.
+        (
+            {"exc": aiohttp.InvalidURL(f"{API_BASE}/strength/{AUID}")},
+            "InvalidURL",
+        ),
+        ({"exc": TimeoutError()}, "TimeoutError"),
+    ],
+)
+async def test_user_id_not_in_errors_or_log(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    caplog: pytest.LogCaptureFixture,
+    failure: dict,
+    reason: str,
+) -> None:
+    from custom_components.milon_care.diagnostics import async_get_config_entry_diagnostics
+
+    caplog.set_level(logging.DEBUG, logger="custom_components.milon_care")
+    # The first matching mock wins, so these override the working endpoints.
+    aioclient_mock.get(f"{API_BASE}/bodyAge/read/{AUID}", **failure)
+    aioclient_mock.get(f"{API_BASE}/strength/{AUID}", **failure)
+    entry = await _setup(hass, aioclient_mock)
+
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    assert set(diag["errors"]) == {"bodyAge", "strength"}
+    assert all(reason in text for text in diag["errors"].values())
+    assert str(AUID) not in str(diag)
+
+    own_log = [
+        r.getMessage() for r in caplog.records if r.name.startswith("custom_components.milon_care")
+    ]
+    assert any("strength" in line for line in own_log)
+    assert not [line for line in own_log if str(AUID) in line]
+
+
+async def _poll(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    async_fire_time_changed(
+        hass, dt_util.utcnow() + entry.runtime_data.update_interval + timedelta(seconds=5)
+    )
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+
+async def test_rotated_token_does_not_reload(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    entry = await _setup(hass, aioclient_mock)
+    coordinator = entry.runtime_data
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.post(TOKEN_URL, json=_tokens("rt-rotated"))
+    _mock_api(aioclient_mock)
+    coordinator.client._expires_at = 0.0  # access token has run out
+    await _poll(hass, entry)
+
+    assert entry.data[CONF_REFRESH_TOKEN] == "rt-rotated"
+    assert entry.runtime_data is coordinator
+    # One poll, one fetch: a reload would read everything a second time.
+    assert sum(str(c[1]).endswith("/stats") for c in aioclient_mock.mock_calls) == 1
+
+
+async def test_changed_options_reload(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    entry = await _setup(hass, aioclient_mock)
+    coordinator = entry.runtime_data
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_SCAN_INTERVAL: 7200}
+    )
+    await hass.async_block_till_done()
+
+    assert entry.runtime_data is not coordinator
+    assert entry.runtime_data.update_interval == timedelta(seconds=7200)

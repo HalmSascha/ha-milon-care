@@ -40,8 +40,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: MilonConfigEntry) -> boo
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: MilonConfigEntry) -> None:
-    """Reload when options (poll interval) change."""
-    await hass.config_entries.async_reload(entry.entry_id)
+    """Reload when options (poll interval) change.
+
+    The listener also fires when a rotated refresh token is stored in the entry
+    data. That must not reload the integration.
+    """
+    if dict(entry.options) != entry.runtime_data.options:
+        await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: MilonConfigEntry) -> bool:

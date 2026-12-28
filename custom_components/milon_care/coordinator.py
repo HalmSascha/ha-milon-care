@@ -19,6 +19,7 @@ from .const import (
     CONF_SCAN_INTERVAL,
     DEFAULT_SCAN_INTERVAL,
     DEVICE_TYPES_MAX_AGE,
+    DOMAIN,
     MIN_SCAN_INTERVAL,
 )
 from .parser import (
@@ -55,6 +56,8 @@ class MilonCoordinator(DataUpdateCoordinator[MilonData]):
     ) -> None:
         self.client = client
         self.auid: int = entry.data[CONF_AUID]
+        # Options in use, compared by the update listener to detect changes.
+        self.options = dict(entry.options)
         self._catalogue: dict[int, dict[str, Any]] = {}
         self._catalogue_fetched = 0.0
         scan = max(
@@ -65,7 +68,7 @@ class MilonCoordinator(DataUpdateCoordinator[MilonData]):
             hass,
             _LOGGER,
             config_entry=entry,
-            name=f"milon_care_{self.auid}",
+            name=DOMAIN,
             update_interval=timedelta(seconds=scan),
         )
 
@@ -81,7 +84,7 @@ class MilonCoordinator(DataUpdateCoordinator[MilonData]):
             raise
         except MilonError as err:
             errors[path.split("/")[0]] = str(err)
-            _LOGGER.debug("Optional endpoint %s failed: %s", path, err)
+            _LOGGER.debug("Optional endpoint failed: %s", err)
             return None
 
     async def _async_update_data(self) -> MilonData:

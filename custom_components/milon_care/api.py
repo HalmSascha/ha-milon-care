@@ -135,7 +135,13 @@ class MilonCareClient:
             return self._access_token
 
     async def async_get(self, path: str) -> Any:
-        """GET an API path (relative to the member API base) and return JSON."""
+        """GET an API path (relative to the member API base) and return JSON.
+
+        Error texts end up in logs and diagnostics. They name only the first path
+        segment and the exception type, because the full path and the text of some
+        aiohttp errors contain the user id.
+        """
+        endpoint = path.lstrip("/").split("/")[0]
         for attempt in (1, 2):
             token = await self._async_ensure_token(force=attempt == 2)
             try:
@@ -154,8 +160,8 @@ class MilonCareClient:
                     if resp.status == 401:
                         raise MilonAuthError("API rejected a fresh access token")
                     if resp.status != 200:
-                        raise MilonError(f"GET {path} returned HTTP {resp.status}")
+                        raise MilonError(f"GET {endpoint} returned HTTP {resp.status}")
                     return await resp.json(content_type=None)
             except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as err:
-                raise MilonError(f"GET {path} failed: {err}") from err
-        raise MilonError(f"GET {path} failed")
+                raise MilonError(f"GET {endpoint} failed: {type(err).__name__}") from err
+        raise MilonError(f"GET {endpoint} failed")
