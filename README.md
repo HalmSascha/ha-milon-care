@@ -22,14 +22,24 @@ app, which can change at any time. Use at your own risk.
 - Your account must be **paired with your studio**. Until then the API returns
   no training data and the sensors stay `unknown`. The binary sensor
   "Studio paired" tells you whether pairing is done.
-- Home Assistant ≥ 2025.1
+- Home Assistant ≥ 2025.8
 
 The older "milon ME" app (milonme.com) uses a different backend and is
 **not** supported.
 
 ## Installation
 
-### Via HACS as a custom repository
+### Via HACS (recommended)
+
+The integration is listed in the official HACS default store:
+
+1. Open HACS and search for "milon"
+2. Open "milon care (milonME NEXT)" and select Download
+3. Restart Home Assistant
+
+### Via HACS as a custom repository (fallback)
+
+If the search does not find the integration, add it as a custom repository:
 
 1. HACS → menu (⋮) → Custom repositories
 2. URL: `https://github.com/HalmSascha/ha-milon-care`, type: Integration

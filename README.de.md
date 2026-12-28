@@ -23,14 +23,25 @@ eigene Gefahr.
 - Dein Konto muss **mit deinem Studio verbunden** sein. Vorher liefert die
   Schnittstelle keine Trainingsdaten, und die Sensoren bleiben auf `unbekannt`.
   Ob die Verbindung steht, zeigt der Binärsensor „Studio verbunden“.
-- Home Assistant ab 2025.1
+- Home Assistant ab 2025.8
 
 Die ältere App „milon ME“ (milonme.com) nutzt ein anderes Backend und wird
 **nicht** unterstützt.
 
 ## Installation
 
-### Über HACS als benutzerdefiniertes Repository
+### Über HACS (empfohlen)
+
+Die Integration ist im offiziellen HACS-Standardkatalog gelistet:
+
+1. HACS öffnen und nach „milon“ suchen
+2. „milon care (milonME NEXT)“ öffnen und herunterladen
+3. Home Assistant neu starten
+
+### Über HACS als benutzerdefiniertes Repository (Ausweichweg)
+
+Falls die Suche die Integration nicht findet, als benutzerdefiniertes
+Repository hinzufügen:
 
 1. HACS → Menü (⋮) → Benutzerdefinierte Repositories
 2. Adresse: `https://github.com/HalmSascha/ha-milon-care`, Typ: Integration

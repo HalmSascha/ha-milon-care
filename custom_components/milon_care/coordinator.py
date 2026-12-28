@@ -56,8 +56,6 @@ class MilonCoordinator(DataUpdateCoordinator[MilonData]):
     ) -> None:
         self.client = client
         self.auid: int = entry.data[CONF_AUID]
-        # Options in use, compared by the update listener to detect changes.
-        self.options = dict(entry.options)
         self._catalogue: dict[int, dict[str, Any]] = {}
         self._catalogue_fetched = 0.0
         scan = max(

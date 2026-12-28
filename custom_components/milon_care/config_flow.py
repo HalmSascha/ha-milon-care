@@ -12,6 +12,7 @@ from homeassistant.config_entries import (
     ConfigFlow,
     ConfigFlowResult,
     OptionsFlow,
+    OptionsFlowWithReload,
 )
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import callback
@@ -132,8 +133,8 @@ class MilonCareConfigFlow(ConfigFlow, domain=DOMAIN):
         return MilonCareOptionsFlow()
 
 
-class MilonCareOptionsFlow(OptionsFlow):
-    """Poll interval option."""
+class MilonCareOptionsFlow(OptionsFlowWithReload):
+    """Poll interval option. A changed value reloads the integration."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None

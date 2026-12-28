@@ -343,3 +343,31 @@ async def test_changed_options_reload(
 
     assert entry.runtime_data is not coordinator
     assert entry.runtime_data.update_interval == timedelta(seconds=7200)
+
+
+async def test_reauth_reloads_once_without_usage_warning(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    entry = await _setup(hass, aioclient_mock)
+    coordinator = entry.runtime_data
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.post(TOKEN_URL, json=_tokens("rt-reauth"))
+    _mock_api(aioclient_mock)
+    result = await entry.start_reauth_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_PASSWORD: "new-secret"}
+    )
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reauth_successful"
+    assert entry.data[CONF_REFRESH_TOKEN] == "rt-reauth"
+    assert entry.runtime_data is not coordinator
+    # One reload: the training data is read once.
+    assert sum(str(c[1]).endswith("/stats") for c in aioclient_mock.mock_calls) == 1
+    # Home Assistant 2026.6 and later warns when a reload meets an update listener.
+    assert not entry.update_listeners
+    assert "update listener" not in caplog.text
