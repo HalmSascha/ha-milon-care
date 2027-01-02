@@ -29,6 +29,7 @@ from .parser import (
     build_device_catalogue,
     last_day_rows,
     paired_studios,
+    strength_test_values,
     strength_values,
     summarize,
 )
@@ -44,7 +45,11 @@ class MilonData:
     body_age: dict[str, Any]
     record_count: int
     strength: dict[str, StrengthValue] = field(default_factory=dict)
+    # The two sources of `strength`, kept for polls where one of them fails.
+    strength_latest: dict[str, StrengthValue] = field(default_factory=dict)
+    strength_tests: dict[str, StrengthValue] = field(default_factory=dict)
     raw_strength: Any = None
+    raw_strength_tests: Any = None
     raw_last_day: list[dict[str, Any]] = field(default_factory=list)
     errors: dict[str, str] = field(default_factory=dict)
 
@@ -104,6 +109,7 @@ class MilonCoordinator(DataUpdateCoordinator[MilonData]):
             studios = await self._optional("studio/getPairedUserStudioInfo", errors)
             ages = await self._optional(f"bodyAge/read/{self.auid}", errors)
             strength = await self._optional(f"strength/{self.auid}", errors)
+            tests = await self._optional(f"ikm-tests/trends/{self.auid}", errors)
         except MilonAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except MilonError as err:
@@ -117,13 +123,19 @@ class MilonCoordinator(DataUpdateCoordinator[MilonData]):
         )
         if strength is None and self.data:
             # Endpoint failed this time: keep the values of the last poll.
-            strength_by_device = self.data.strength
+            strength_latest = self.data.strength_latest
         else:
-            strength_by_device = strength_values(
+            strength_latest = strength_values(
                 strength,
                 self._catalogue,
                 dt_util.get_default_time_zone(),
                 self._language(),
+            )
+        if tests is None and self.data:
+            strength_tests = self.data.strength_tests
+        else:
+            strength_tests = strength_test_values(
+                tests, self._catalogue, self._language()
             )
         return MilonData(
             profile=profile if isinstance(profile, dict) else {},
@@ -131,8 +143,12 @@ class MilonCoordinator(DataUpdateCoordinator[MilonData]):
             training=training,
             body_age=body_age(ages),
             record_count=sum(len(s.sets) for s in training.sessions),
-            strength=strength_by_device,
+            # `strength` wins where both have a value, it knows the exact time.
+            strength={**strength_tests, **strength_latest},
+            strength_latest=strength_latest,
+            strength_tests=strength_tests,
             raw_strength=strength,
+            raw_strength_tests=tests,
             raw_last_day=last_day_rows(stats, dt_util.get_default_time_zone()),
             errors=errors,
         )

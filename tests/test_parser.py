@@ -8,6 +8,7 @@ from custom_components.milon_care.parser import (
     body_age,
     build_device_catalogue,
     paired_studios,
+    strength_test_values,
     strength_values,
     studio_name,
     summarize,
@@ -162,3 +163,41 @@ def test_strength_latest_value_per_machine():
 def test_strength_empty_or_missing():
     for data in (None, [], {}, {"data": []}, {"data": None}):
         assert strength_values(data, _catalogue(), TZ) == {}
+
+
+def _trend(d_id, execution, *history):
+    return {
+        "device_id": d_id,
+        "exercise": "1",
+        "execution": execution,
+        "history": [{"date": d, "value": v} for d, v in history],
+    }
+
+
+def _trends(*trends):
+    return {"rows": [{"success": True, "strength_trends": list(trends)}], "scope": "strength"}
+
+
+def test_strength_tests_one_sided():
+    data = _trends(
+        _trend(546, "right", ("2026-02-10", 30), ("2026-01-10", 28)),
+        _trend(546, "left", ("2026-02-10", 29)),
+        _trend(537, "bilateral", ("2026-02-10", 150)),
+        _trend(532, "bilateral", ("kaputt", 5), ("2026-02-10", None)),
+        "unexpected",
+    )
+    values = strength_test_values(data, _catalogue())
+    assert set(values) == {"546_1_right", "546_1_left", "537_1"}
+    right = values["546_1_right"]
+    assert (right.value, right.side) == (30, "right")
+    assert right.measured.isoformat() == "2026-02-10"
+    assert right.name == "Q ROTATOR KOMBI – Rotator (rechts)"
+    assert values["537_1"].side is None
+    assert values["537_1"].name == "Q LEG PRESS – Leg Press"
+    english = strength_test_values(data, _catalogue(), "en_gb")
+    assert english["546_1_left"].name == "Q ROTATOR KOMBI – Rotator (left)"
+
+
+def test_strength_tests_empty_or_missing():
+    for data in (None, [], {}, {"rows": []}, {"rows": None}, _trends(), {"rows": [{"strength_trends": None}]}):
+        assert strength_test_values(data, _catalogue()) == {}

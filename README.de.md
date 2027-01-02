@@ -84,7 +84,7 @@ Pro Konto ein Gerät „milon“ mit:
 | Trainings letzte 7 / 30 Tage, gesamt | Anzahl der Trainingstage |
 | Körperalter, Muskelalter, Cardio-Alter, Beweglichkeitsalter | Werte aus der Körperalter-Auswertung von milon (Attribut `muscle_groups` am Muskelalter) |
 | Gewicht *Gerät* | Ein Sensor pro Kraftgerät und Übung mit dem zuletzt trainierten Gewicht. Entsteht von selbst, sobald das Gerät zum ersten Mal in den Daten auftaucht. Als Langzeitstatistik sieht man damit, ob die Kraft hält |
-| Kraftwert *Gerät* | Ein Sensor pro Gerät mit dem letzten Ergebnis der Kraftmessung von milon in kg (Attribut `measured`: Zeitpunkt der Messung). Entsteht, sobald das Studio das Gerät für dich eingestellt hat, auch vor dem ersten Training. Das Trainingsgewicht ist es nicht |
+| Kraftwert *Gerät* | Ein Sensor pro Gerät mit dem letzten Ergebnis der Kraftmessung von milon in kg (Attribut `measured`: Zeitpunkt der Messung). Entsteht, sobald das Studio das Gerät für dich eingestellt hat, auch vor dem ersten Training. Einseitig gemessene Geräte (z. B. Q Rotator) bekommen einen Sensor je gemessener Seite, `measured` enthält dort nur den Tag. Das Trainingsgewicht ist es nicht |
 | Studio verbunden (Diagnose) | An, sobald das Konto mit einem Studio verbunden ist |
 
 Eine „Einheit“ umfasst alle Datensätze eines Kalendertags.

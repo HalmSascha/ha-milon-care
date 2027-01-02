@@ -16,6 +16,8 @@ from typing import Any
 
 KCAL_IN_JOULE = 4184
 
+SIDE_LABELS = {"de_de": {"left": "links", "right": "rechts"}}
+
 
 @dataclass
 class DeviceSet:
@@ -152,11 +154,15 @@ class StrengthValue:
     device: str
     exercise: str | None
     value: float
-    measured: datetime | None
+    # One-sided tests come with the day only, all others with the exact time.
+    measured: datetime | date | None
+    side: str | None = None  # "left"/"right", None when both sides work together
+    side_label: str | None = None
 
     @property
     def name(self) -> str:
-        return f"{self.device} – {self.exercise}" if self.exercise else self.device
+        name = f"{self.device} – {self.exercise}" if self.exercise else self.device
+        return f"{name} ({self.side_label})" if self.side_label else name
 
 
 @dataclass
@@ -347,6 +353,58 @@ def strength_values(
             value=value,
             measured=measured,
         )
+    return result
+
+
+def strength_test_values(
+    data: Any,
+    catalogue: dict[int, dict[str, Any]],
+    language: str = "de_de",
+) -> dict[str, StrengthValue]:
+    """Latest ``ikm-tests/trends/<auid>`` value per machine, exercise and side.
+
+    ``strength/<auid>`` leaves out one-sided tests (seen on the Q Rotator), this
+    endpoint has them. Tests with both sides get the same key as there.
+    """
+    rows = data.get("rows") if isinstance(data, dict) else None
+    result: dict[str, StrengthValue] = {}
+    for row in rows if isinstance(rows, list) else []:
+        trends = row.get("strength_trends") if isinstance(row, dict) else None
+        for trend in trends if isinstance(trends, list) else []:
+            if not isinstance(trend, dict):
+                continue
+            device_id = _num(trend.get("device_id"))
+            latest: tuple[date, float] | None = None
+            for test in trend.get("history") or []:
+                if not isinstance(test, dict):
+                    continue
+                value = _num(test.get("value"))
+                try:
+                    day = date.fromisoformat(str(test.get("date"))[:10])
+                except ValueError:
+                    continue
+                if value is not None and (latest is None or day >= latest[0]):
+                    latest = (day, value)
+            if device_id is None or latest is None:
+                continue
+            device_id = int(device_id)
+            entry = catalogue.get(device_id)
+            raw_exercise = trend.get("exercise")
+            exercise_id = "" if raw_exercise is None else str(raw_exercise)
+            side = str(trend.get("execution") or "").lower()
+            if side == "bilateral":
+                side = ""
+            key = f"{device_id}_{exercise_id}" + (f"_{side}" if side else "")
+            result[key] = StrengthValue(
+                device_id=device_id,
+                exercise_id=exercise_id,
+                device=(entry or {}).get("name") or f"Device {device_id}",
+                exercise=_exercise_name(entry, raw_exercise, language),
+                value=latest[1],
+                measured=latest[0],
+                side=side or None,
+                side_label=SIDE_LABELS.get(language, {}).get(side, side) or None,
+            )
     return result
 
 

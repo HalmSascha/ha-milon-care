@@ -307,8 +307,11 @@ class MilonStrengthSensor(MilonEntity, SensorEntity):
         record = self.coordinator.data.strength.get(self.strength_key)
         if not record:
             return None
-        return {
+        attrs = {
             "device": record.device,
             "exercise": record.exercise,
             "measured": record.measured.isoformat() if record.measured else None,
         }
+        if record.side:
+            attrs["side"] = record.side
+        return attrs

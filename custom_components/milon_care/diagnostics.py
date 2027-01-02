@@ -68,5 +68,8 @@ async def async_get_config_entry_diagnostics(
         "strength_raw": async_redact_data(data.raw_strength, RAW_REDACT)
         if isinstance(data.raw_strength, (dict, list))
         else None,
+        "strength_tests_raw": async_redact_data(data.raw_strength_tests, RAW_REDACT)
+        if isinstance(data.raw_strength_tests, (dict, list))
+        else None,
         "errors": data.errors,
     }

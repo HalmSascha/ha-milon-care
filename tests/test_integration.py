@@ -44,7 +44,7 @@ def _tokens(refresh: str) -> dict:
 
 
 def _mock_api(
-    aioclient_mock: AiohttpClientMocker, stats_rows=None, studios=None, strength=None
+    aioclient_mock: AiohttpClientMocker, stats_rows=None, studios=None, strength=None, tests=None
 ) -> None:
     aioclient_mock.get(f"{API_BASE}/profile", json=PROFILE)
     aioclient_mock.get(f"{API_BASE}/stats", json=stats_response(stats_rows or []))
@@ -54,6 +54,9 @@ def _mock_api(
     )
     aioclient_mock.get(f"{API_BASE}/bodyAge/read/{AUID}", json=load("body_age.json"))
     aioclient_mock.get(f"{API_BASE}/strength/{AUID}", json={"data": strength or []})
+    aioclient_mock.get(
+        f"{API_BASE}/ikm-tests/trends/{AUID}", json={"rows": [{"strength_trends": tests or []}]}
+    )
 
 
 async def test_user_flow_stores_token_not_password(
@@ -417,3 +420,43 @@ async def test_strength_kept_when_endpoint_fails(
 
     assert "strength" in entry.runtime_data.data.errors
     assert hass.states.get("sensor.milon_strength_q_leg_press_leg_press").state == "120"
+
+
+def _test(d_id: int, value: int, execution: str = "bilateral") -> dict:
+    history = [{"date": "2026-02-10", "value": value}]
+    return {"device_id": d_id, "exercise": "1", "execution": execution, "history": history}
+
+
+async def test_one_sided_strength_test(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """The Q Rotator is missing in `strength` and comes from `ikm-tests`."""
+    rotator = "sensor.milon_strength_q_rotator_kombi_rotator_right"
+    leg_press = "sensor.milon_strength_q_leg_press_leg_press"
+    entry = await _setup(
+        hass,
+        aioclient_mock,
+        strength=[_strength(537, 120)],
+        tests=[_test(546, 30, "right"), _test(537, 120)],
+    )
+    state = hass.states.get(rotator)
+    assert state.state == "30"
+    assert state.attributes["side"] == "right"
+    assert state.attributes["measured"] == "2026-02-10"
+    # Known from both endpoints: one sensor, with the exact time.
+    assert len([s for s in hass.states.async_all("sensor") if "_strength_" in s.entity_id]) == 2
+    assert "T" in hass.states.get(leg_press).attributes["measured"]
+    assert "side" not in hass.states.get(leg_press).attributes
+
+    # Either endpoint may fail without losing the values of the other one.
+    for failing in (f"ikm-tests/trends/{AUID}", f"strength/{AUID}"):
+        aioclient_mock.clear_requests()
+        aioclient_mock.post(TOKEN_URL, json=_tokens("rt-2"))
+        aioclient_mock.get(f"{API_BASE}/{failing}", status=500)
+        _mock_api(
+            aioclient_mock, strength=[_strength(537, 125)], tests=[_test(546, 32, "right")]
+        )
+        await _poll(hass, entry)
+        assert failing.split("/")[0] in entry.runtime_data.data.errors
+        assert hass.states.get(rotator).state == ("30" if "ikm" in failing else "32")
+        assert hass.states.get(leg_press).state == "125"
