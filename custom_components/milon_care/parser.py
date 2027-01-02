@@ -144,6 +144,22 @@ class Session:
 
 
 @dataclass
+class StrengthValue:
+    """Latest result of milon's strength measurement on one machine."""
+
+    device_id: int
+    exercise_id: str
+    device: str
+    exercise: str | None
+    value: float
+    measured: datetime | None
+
+    @property
+    def name(self) -> str:
+        return f"{self.device} – {self.exercise}" if self.exercise else self.device
+
+
+@dataclass
 class TrainingSummary:
     sessions: list[Session]
     # Latest known record per device (for "weight per device" tracking).
@@ -291,6 +307,47 @@ def summarize(
         for day, sets in sorted(by_day.items())
     ]
     return TrainingSummary(sessions=sessions, latest_per_device=latest)
+
+
+def strength_values(
+    data: Any,
+    catalogue: dict[int, dict[str, Any]],
+    tz: tzinfo,
+    language: str = "de_de",
+) -> dict[str, StrengthValue]:
+    """Latest ``strength/<auid>`` value per machine and exercise.
+
+    Keys are built from the milon ids, so they do not depend on the language.
+    """
+    rows = data.get("data") if isinstance(data, dict) else data
+    result: dict[str, StrengthValue] = {}
+    if not isinstance(rows, list):
+        return result
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        device_id = _num(row.get("d_id"))
+        value = _num(row.get("ikm_avg_value"))
+        if device_id is None or value is None:
+            continue
+        device_id = int(device_id)
+        entry = catalogue.get(device_id)
+        raw_exercise = row.get("exercise")
+        exercise_id = "" if raw_exercise is None else str(raw_exercise)
+        measured = _ts(row.get("t_s"), tz)
+        key = f"{device_id}_{exercise_id}"
+        known = result.get(key)
+        if known and known.measured and (not measured or measured < known.measured):
+            continue
+        result[key] = StrengthValue(
+            device_id=device_id,
+            exercise_id=exercise_id,
+            device=(entry or {}).get("name") or f"Device {device_id}",
+            exercise=_exercise_name(entry, raw_exercise, language),
+            value=value,
+            measured=measured,
+        )
+    return result
 
 
 def body_age(data: Any) -> dict[str, Any]:

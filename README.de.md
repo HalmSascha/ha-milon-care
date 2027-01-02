@@ -84,6 +84,7 @@ Pro Konto ein Gerät „milon“ mit:
 | Trainings letzte 7 / 30 Tage, gesamt | Anzahl der Trainingstage |
 | Körperalter, Muskelalter, Cardio-Alter, Beweglichkeitsalter | Werte aus der Körperalter-Auswertung von milon (Attribut `muscle_groups` am Muskelalter) |
 | Gewicht *Gerät* | Ein Sensor pro Kraftgerät und Übung mit dem zuletzt trainierten Gewicht. Entsteht von selbst, sobald das Gerät zum ersten Mal in den Daten auftaucht. Als Langzeitstatistik sieht man damit, ob die Kraft hält |
+| Kraftwert *Gerät* | Ein Sensor pro Gerät mit dem letzten Ergebnis der Kraftmessung von milon (Attribut `measured`: Zeitpunkt der Messung). Entsteht, sobald das Studio das Gerät für dich eingestellt hat, auch vor dem ersten Training. Die Schnittstelle nennt keine Einheit, deshalb hat der Sensor keine. Das Trainingsgewicht ist es nicht |
 | Studio verbunden (Diagnose) | An, sobald das Konto mit einem Studio verbunden ist |
 
 Eine „Einheit“ umfasst alle Datensätze eines Kalendertags.
@@ -95,8 +96,8 @@ Eine „Einheit“ umfasst alle Datensätze eines Kalendertags.
   Q-Zirkel gegen die App geprüft. Cardio-Werte (Distanz, Leistung) sind noch
   nicht geprüft. Wirkt ein Wert seltsam, bitte ein Issue anlegen und den
   Diagnose-Download anhängen (persönliche Daten sind darin geschwärzt).
-- Krafttests, die Studio-Waage (SECA) und das freie Training liest die
-  Integration noch nicht aus.
+- Die Studio-Waage (SECA) und das freie Training liest die Integration noch
+  nicht aus.
 
 ## Datenschutz
 

@@ -8,6 +8,7 @@ from custom_components.milon_care.parser import (
     body_age,
     build_device_catalogue,
     paired_studios,
+    strength_values,
     studio_name,
     summarize,
 )
@@ -140,3 +141,24 @@ def test_real_circuit_matches_app_totals():
     assert round(session.energy_kcal) == 85  # app: 85 kcal
     assert session.max_weight == 49
     assert session.sets[0].ecc_weight == 48
+
+
+def test_strength_latest_value_per_machine():
+    rows = [
+        {"d_id": 537, "exercise": 1, "ikm_avg_value": 120, "t_s": DAY2},
+        {"d_id": 537, "exercise": 1, "ikm_avg_value": 110, "t_s": DAY1},
+        {"d_id": 99999, "exercise": 1, "ikm_avg_value": 40, "t_s": DAY1},
+        {"d_id": 532, "exercise": 1, "ikm_avg_value": None, "t_s": DAY1},
+        "unexpected",
+    ]
+    values = strength_values({"data": rows}, _catalogue(), TZ)
+    assert set(values) == {"537_1", "99999_1"}
+    assert values["537_1"].value == 120
+    assert values["537_1"].name == "Q LEG PRESS – Leg Press"
+    assert values["537_1"].measured == datetime.fromtimestamp(DAY2, TZ)
+    assert values["99999_1"].device == "Device 99999"
+
+
+def test_strength_empty_or_missing():
+    for data in (None, [], {}, {"data": []}, {"data": None}):
+        assert strength_values(data, _catalogue(), TZ) == {}

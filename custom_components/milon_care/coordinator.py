@@ -23,11 +23,13 @@ from .const import (
     MIN_SCAN_INTERVAL,
 )
 from .parser import (
+    StrengthValue,
     TrainingSummary,
     body_age,
     build_device_catalogue,
     last_day_rows,
     paired_studios,
+    strength_values,
     summarize,
 )
 
@@ -41,6 +43,7 @@ class MilonData:
     training: TrainingSummary
     body_age: dict[str, Any]
     record_count: int
+    strength: dict[str, StrengthValue] = field(default_factory=dict)
     raw_strength: Any = None
     raw_last_day: list[dict[str, Any]] = field(default_factory=list)
     errors: dict[str, str] = field(default_factory=dict)
@@ -112,12 +115,23 @@ class MilonCoordinator(DataUpdateCoordinator[MilonData]):
             dt_util.get_default_time_zone(),
             self._language(),
         )
+        if strength is None and self.data:
+            # Endpoint failed this time: keep the values of the last poll.
+            strength_by_device = self.data.strength
+        else:
+            strength_by_device = strength_values(
+                strength,
+                self._catalogue,
+                dt_util.get_default_time_zone(),
+                self._language(),
+            )
         return MilonData(
             profile=profile if isinstance(profile, dict) else {},
             studios=paired_studios(studios),
             training=training,
             body_age=body_age(ages),
             record_count=sum(len(s.sets) for s in training.sessions),
+            strength=strength_by_device,
             raw_strength=strength,
             raw_last_day=last_day_rows(stats, dt_util.get_default_time_zone()),
             errors=errors,

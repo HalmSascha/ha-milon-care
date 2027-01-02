@@ -92,6 +92,9 @@
       },
       "last_training_energy": {
         "name": "Last training energy"
+      },
+      "device_strength": {
+        "name": "Strength {device}"
       }
     }
   }

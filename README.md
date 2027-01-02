@@ -81,6 +81,7 @@ One device "milon" per account with:
 | Trainings last 7 / 30 days, total | Number of training days |
 | Body age, muscle age, cardio age, mobility age | Values from milon's body age analysis (attribute `muscle_groups` on muscle age) |
 | Weight *device* | One sensor per strength machine and exercise with the most recent weight, created automatically the first time the machine shows up. Useful as a long-term statistic to see whether your strength holds |
+| Strength *device* | One sensor per machine with the latest result of milon's strength measurement (attribute `measured` holds its time). Appears as soon as your studio has set up the machine for you, even before the first training on it. The API names no unit, so the sensor has none; it is not your training weight |
 | Studio paired (diagnostic) | On once the account is paired with a studio |
 
 A "session" is all records of one calendar day.
@@ -92,8 +93,7 @@ A "session" is all records of one calendar day.
   app on a Q-series circuit. Cardio values (distance, power) have not been
   verified yet. If something looks off, please open an issue and attach the
   diagnostics download (personal data is redacted).
-- Strength tests, the studio scale (SECA) and free training are not exposed
-  yet.
+- The studio scale (SECA) and free training are not exposed yet.
 
 ## Privacy
 

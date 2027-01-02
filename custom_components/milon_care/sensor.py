@@ -207,6 +207,22 @@ async def async_setup_entry(
     _add_device_sensors()
     entry.async_on_unload(coordinator.async_add_listener(_add_device_sensors))
 
+    # One strength sensor per machine milon has a measurement for. That is the
+    # case as soon as the studio has set up the machine, before any training.
+    known_strength: set[str] = set()
+
+    @callback
+    def _add_strength_sensors() -> None:
+        if not coordinator.data:
+            return
+        new = [key for key in coordinator.data.strength if key not in known_strength]
+        if new:
+            known_strength.update(new)
+            async_add_entities(MilonStrengthSensor(coordinator, key) for key in new)
+
+    _add_strength_sensors()
+    entry.async_on_unload(coordinator.async_add_listener(_add_strength_sensors))
+
 
 class MilonSensor(MilonEntity, SensorEntity):
     entity_description: MilonSensorDescription
@@ -260,3 +276,36 @@ class MilonDeviceWeightSensor(MilonEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any] | None:
         rec = self._record()
         return rec.as_dict() if rec else None
+
+
+class MilonStrengthSensor(MilonEntity, SensorEntity):
+    """Latest strength measurement on one machine/exercise.
+
+    The API names no unit for this value, so the sensor has none.
+    """
+
+    _attr_translation_key = "device_strength"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator: MilonCoordinator, strength_key: str) -> None:
+        super().__init__(coordinator, f"strength_{strength_key}")
+        self.strength_key = strength_key
+        self._attr_translation_placeholders = {
+            "device": coordinator.data.strength[strength_key].name
+        }
+
+    @property
+    def native_value(self) -> Any:
+        record = self.coordinator.data.strength.get(self.strength_key)
+        return record.value if record else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        record = self.coordinator.data.strength.get(self.strength_key)
+        if not record:
+            return None
+        return {
+            "device": record.device,
+            "exercise": record.exercise,
+            "measured": record.measured.isoformat() if record.measured else None,
+        }

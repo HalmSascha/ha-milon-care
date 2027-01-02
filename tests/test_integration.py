@@ -43,7 +43,9 @@ def _tokens(refresh: str) -> dict:
     }
 
 
-def _mock_api(aioclient_mock: AiohttpClientMocker, stats_rows=None, studios=None) -> None:
+def _mock_api(
+    aioclient_mock: AiohttpClientMocker, stats_rows=None, studios=None, strength=None
+) -> None:
     aioclient_mock.get(f"{API_BASE}/profile", json=PROFILE)
     aioclient_mock.get(f"{API_BASE}/stats", json=stats_response(stats_rows or []))
     aioclient_mock.get(f"{API_BASE}/device/deviceTypes", json=load("device_types.json"))
@@ -51,7 +53,7 @@ def _mock_api(aioclient_mock: AiohttpClientMocker, stats_rows=None, studios=None
         f"{API_BASE}/studio/getPairedUserStudioInfo", json=studios if studios is not None else []
     )
     aioclient_mock.get(f"{API_BASE}/bodyAge/read/{AUID}", json=load("body_age.json"))
-    aioclient_mock.get(f"{API_BASE}/strength/{AUID}", json={"data": []})
+    aioclient_mock.get(f"{API_BASE}/strength/{AUID}", json={"data": strength or []})
 
 
 async def test_user_flow_stores_token_not_password(
@@ -371,3 +373,46 @@ async def test_reauth_reloads_once_without_usage_warning(
     # Home Assistant 2026.6 and later warns when a reload meets an update listener.
     assert not entry.update_listeners
     assert "update listener" not in caplog.text
+
+
+def _strength(d_id: int, value: int, t_s: int = 1797350400) -> dict:
+    return {"d_id": d_id, "exercise": 1, "ikm_avg_value": value, "t_s": t_s}
+
+
+async def test_strength_sensor_without_training(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A machine set up by the studio shows up before the first training."""
+    entry = await _setup(hass, aioclient_mock, strength=[_strength(537, 120)])
+
+    state = hass.states.get("sensor.milon_strength_q_leg_press_leg_press")
+    assert state is not None
+    assert state.state == "120"
+    assert state.attributes["device"] == "Q LEG PRESS"
+    assert dt_util.parse_datetime(state.attributes["measured"]).timestamp() == 1797350400
+    # milon names no unit, so none may be claimed.
+    assert "unit_of_measurement" not in state.attributes
+    assert hass.states.get("sensor.milon_weight_q_leg_press_leg_press") is None
+
+    # A machine added later gets its sensor with the next poll, without a reload.
+    aioclient_mock.clear_requests()
+    aioclient_mock.post(TOKEN_URL, json=_tokens("rt-2"))
+    _mock_api(aioclient_mock, strength=[_strength(537, 125), _strength(532, 60)])
+    await _poll(hass, entry)
+    assert hass.states.get("sensor.milon_strength_q_leg_press_leg_press").state == "125"
+    assert hass.states.get("sensor.milon_strength_q_chest_press_chest_press").state == "60"
+
+
+async def test_strength_kept_when_endpoint_fails(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    entry = await _setup(hass, aioclient_mock, strength=[_strength(537, 120)])
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.post(TOKEN_URL, json=_tokens("rt-2"))
+    aioclient_mock.get(f"{API_BASE}/strength/{AUID}", status=500)
+    _mock_api(aioclient_mock)
+    await _poll(hass, entry)
+
+    assert "strength" in entry.runtime_data.data.errors
+    assert hass.states.get("sensor.milon_strength_q_leg_press_leg_press").state == "120"
