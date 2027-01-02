@@ -281,10 +281,13 @@ class MilonDeviceWeightSensor(MilonEntity, SensorEntity):
 class MilonStrengthSensor(MilonEntity, SensorEntity):
     """Latest strength measurement on one machine/exercise.
 
-    The API names no unit for this value, so the sensor has none.
+    The API names no unit. The value is in kilograms, like the weights of the
+    training sets, but already as kg and not in grams.
     """
 
     _attr_translation_key = "device_strength"
+    _attr_device_class = SensorDeviceClass.WEIGHT
+    _attr_native_unit_of_measurement = UnitOfMass.KILOGRAMS
     _attr_state_class = SensorStateClass.MEASUREMENT
 
     def __init__(self, coordinator: MilonCoordinator, strength_key: str) -> None:

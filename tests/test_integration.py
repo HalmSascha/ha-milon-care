@@ -390,8 +390,9 @@ async def test_strength_sensor_without_training(
     assert state.state == "120"
     assert state.attributes["device"] == "Q LEG PRESS"
     assert dt_util.parse_datetime(state.attributes["measured"]).timestamp() == 1797350400
-    # milon names no unit, so none may be claimed.
-    assert "unit_of_measurement" not in state.attributes
+    # Already in kg, unlike the weights of the sets, which arrive in grams.
+    assert state.attributes["unit_of_measurement"] == "kg"
+    assert state.attributes["device_class"] == "weight"
     assert hass.states.get("sensor.milon_weight_q_leg_press_leg_press") is None
 
     # A machine added later gets its sensor with the next poll, without a reload.
